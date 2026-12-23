@@ -236,6 +236,44 @@ class Bundles(unittest.TestCase):
                 self.assertEqual(res["files2"]["SC_Info/Manifest.plist"]["hash2"], hashlib.sha256(data).digest())
         helpers.rmtree(d)
 
+    def sign_files(self, files, new=None, change=lambda z: None):
+        """The signed IPA of `files` as a ZipFile; `new`: identifiers by folder."""
+        d = scratch("one")
+        self.addCleanup(helpers.rmtree, d)
+        src, out = os.path.join(d, "in.ipa"), os.path.join(d, "out.ipa")
+        make_ipa(src, files)
+        change(src)
+        ipa = bundle.Ipa(src)
+        ipa.write(bundle.sign(ipa, bundle.Plan(self.id, {
+            k: bundle.Signing(v, b"profile", {"application-identifier": "T." + v})
+            for k, v in (new or {"Payload/A.app": "com.a.T"}).items()}), out))
+        z = zipfile.ZipFile(out)
+        self.addCleanup(z.close)
+        return z
+
+    def test_watch_apps_follow_the_new_identifiers(self):
+        """Pull request 93: a watch app names its iPhone app and its extension names the watch app, by the
+        identifiers they have now, also in an IPA another tool signed and left with the old ones."""
+        app, watch = "Payload/A.app", "Payload/A.app/Watch/W.app"
+        ext, widget = watch + "/PlugIns/E.appex", app + "/PlugIns/P.appex"
+        new = {app: "com.a.T", watch: "com.a.T.watch", ext: "com.a.T.watch.ext", widget: "com.a.T.widget"}
+        for named in ("com.a", "com.older"):
+            extra = {app: {}, widget: {"NSExtension": {"NSExtensionAttributes": {"Kind": "x"}}},
+                     watch: {"WKWatchKitApp": True, "WKCompanionAppBundleIdentifier": named},
+                     ext: {"NSExtension": {"NSExtensionAttributes": {"WKAppBundleIdentifier": named + ".watch"}}}}
+            files = []
+            for d, more in extra.items():
+                files += [(d + "/Info.plist", info(new[d].replace(".T", ""), "X", more), 0o644), (d + "/X", macho(0x8000), 0o755)]
+            z = self.sign_files(files, new)
+            read = {d: plistlib.loads(z.read(d + "/Info.plist")) for d in extra}
+            self.assertEqual({d: p["CFBundleIdentifier"] for d, p in read.items()}, new)
+            self.assertEqual(read[watch]["WKCompanionAppBundleIdentifier"], "com.a.T")
+            self.assertEqual(read[ext]["NSExtension"]["NSExtensionAttributes"], {"WKAppBundleIdentifier": "com.a.T.watch"})
+            self.assertEqual(read[widget]["NSExtension"], extra[widget]["NSExtension"])
+            self.assertNotIn("WKCompanionAppBundleIdentifier", read[app])
+            sealed = plistlib.loads(z.read(ext + "/_CodeSignature/CodeResources"))
+            self.assertEqual(sealed["files"]["Info.plist"], hashlib.sha1(z.read(ext + "/Info.plist")).digest())
+
     def test_own_keychain_groups(self):
         """The keychain access groups a bundle came signed with join the
         profile's under this team, after them, those the profile allows

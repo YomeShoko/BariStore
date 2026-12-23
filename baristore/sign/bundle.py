@@ -717,6 +717,8 @@ def _sign(ipa, plan, packing, progress):
                     t.replace(b.id, s.new_id, 1) if isinstance(t, str) else t for t in tasks]
             b.id = s.new_id
             changed = True
+        if _follow_watch(b, info, {d: s.new_id for d, s in plan.bundles.items()}):
+            changed = True
         edits = plan.info_edits.get(b.dir)
         if edits:
             info.update(edits)
@@ -777,6 +779,27 @@ def _sign(ipa, plan, packing, progress):
         done += len(level)
         progress(done, total)
     verify(ipa)
+
+
+def _follow_watch(b, info, new_ids):
+    """A watch app names its iPhone app (WKCompanionAppBundleIdentifier) and
+    its extension names the watch app (NSExtensionAttributes'
+    WKAppBundleIdentifier): both get the identifier the app around them has
+    now (`new_ids` by folder), or iOS refuses the install (pull request 93).
+    Told from the folders, so an IPA signed before with old names is put
+    right too. Whether `info` changed."""
+    around = [d for d in new_ids if b.dir.startswith(d + "/") and bundle_kind(d) == APP]
+    if not around:
+        return False
+    extension = info.get("NSExtension")
+    attributes = extension.get("NSExtensionAttributes") if isinstance(extension, dict) else None
+    changed = False
+    for holder, key, app in ((info, "WKCompanionAppBundleIdentifier", min(around, key=len)),
+                             (attributes, "WKAppBundleIdentifier", max(around, key=len))):
+        if isinstance(holder, dict) and isinstance(holder.get(key), str) and holder[key] != new_ids[app]:
+            holder[key] = new_ids[app]
+            changed = True
+    return changed
 
 
 def _with_own_keychain_groups(entitlements, own):
