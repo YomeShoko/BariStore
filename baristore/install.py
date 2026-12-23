@@ -53,8 +53,8 @@ def clean_name(value):
 
 
 class Options:
-    """remove_extensions: leave app extensions out (saves App IDs: a free
-    team gets 10 a week); increased_memory: ask Apple for Increased Memory
+    """remove_extensions: leave app extensions and the watch app out (saves
+    App IDs: a free team gets 10 a week); increased_memory: ask Apple for Increased Memory
     Limit on the main App ID; icon: a picture of the user's as the app's icon
     (a file in app-icons/), "" keeps the app's own; copy: "LiveContainer2" or
     "LiveContainer3", made from LiveContainer as LiveContainer makes them
@@ -523,6 +523,8 @@ def read_ipa(ipa_path, opts, team, status, progress):
                                          % ipa.left_out if ipa.left_out else ""))
     if opts.remove_extensions:
         log("install: removed %d extension files" % ipa.drop_extensions())
+    for watch in ipa.drop_unmatched_watch_siri():
+        log("install: %s: its Siri extension is left out, as the app has none for it" % watch.rsplit("/", 1)[-1])
     if opts.copy:
         bundle.livecontainer_copy(ipa, opts.copy, team)
     main = ipa.main_app()
