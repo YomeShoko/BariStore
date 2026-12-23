@@ -83,7 +83,11 @@ def archive(path):
     """The IPA's zip directory. Python's zipfile looks for it in the last
     64 KB only, so a file that is no zip is refused at once."""
     try:
-        return zipfile.ZipFile(path)
+        try:
+            # Some archivers leave out the flag that says a name is UTF-8.
+            return zipfile.ZipFile(path, metadata_encoding="utf-8")
+        except UnicodeDecodeError:
+            return zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError, ValueError):
         raise BundleError("This file is not an IPA.")
 
@@ -284,7 +288,7 @@ class Packing:
     in its code (codesign.jit_requests)."""
 
     def __init__(self, out_path, source_path):
-        self.reader = zipfile.ZipFile(source_path)
+        self.reader = archive(source_path)
         self.source = open(source_path, "rb")
         try:
             self.zip = ZipWriter(out_path)
@@ -355,8 +359,8 @@ class Ipa:
         mode = _mode(info)
         symlink = mode & 0o170000 == 0o120000
         with z.open(info) as f:
-            head = codesign.read_exact(f, 4)
-            if not symlink and codesign.is_thin(head):
+            head = codesign.read_exact(f, 16)
+            if not symlink and codesign.is_macho(head) and codesign.is_thin(head):
                 first = codesign.read_head(f, info.file_size, head)
                 return Entry(first, mode, raw=info, streamed=info.file_size)
             name = info.filename
@@ -477,7 +481,7 @@ class Ipa:
         came signed with, else the first extension that has some: their own
         identifiers, in their order."""
         bundles = sorted((b for b in self.bundles() if b.kind != FRAMEWORK), key=lambda b: b.depth())
-        with zipfile.ZipFile(self.path) as reader:
+        with archive(self.path) as reader:
             for b in bundles:
                 groups = self.signed_entitlements(b.dir + "/" + b.executable, reader).get(APP_GROUPS)
                 found = [g for g in groups if isinstance(g, str) and g.startswith("group.") and len(g) > 6] \
@@ -713,9 +717,12 @@ def _sign(ipa, plan, packing, progress):
             info["CFBundleIdentifier"] = s.new_id
             tasks = info.get("BGTaskSchedulerPermittedIdentifiers")
             if isinstance(tasks, list):
-                info["BGTaskSchedulerPermittedIdentifiers"] = [
-                    t.replace(b.id, s.new_id, 1) if isinstance(t, str) else t for t in tasks]
+                # An app names its tasks by a fixed text or by its identifier now: both are permitted.
+                info["BGTaskSchedulerPermittedIdentifiers"] = tasks + [
+                    t.replace(b.id, s.new_id, 1) for t in tasks if isinstance(t, str) and b.id in t]
             b.id = s.new_id
+            changed = True
+        if _follow_watch(b, info, {d: s.new_id for d, s in plan.bundles.items()}):
             changed = True
         edits = plan.info_edits.get(b.dir)
         if edits:
@@ -777,6 +784,27 @@ def _sign(ipa, plan, packing, progress):
         done += len(level)
         progress(done, total)
     verify(ipa)
+
+
+def _follow_watch(b, info, new_ids):
+    """A watch app names its iPhone app (WKCompanionAppBundleIdentifier) and
+    its extension names the watch app (NSExtensionAttributes'
+    WKAppBundleIdentifier): both get the identifier the app around them has
+    now (`new_ids` by folder), or iOS refuses the install (pull request 93).
+    Told from the folders, so an IPA signed before with old names is put
+    right too. Whether `info` changed."""
+    around = [d for d in new_ids if b.dir.startswith(d + "/") and bundle_kind(d) == APP]
+    if not around:
+        return False
+    extension = info.get("NSExtension")
+    attributes = extension.get("NSExtensionAttributes") if isinstance(extension, dict) else None
+    changed = False
+    for holder, key, app in ((info, "WKCompanionAppBundleIdentifier", min(around, key=len)),
+                             (attributes, "WKAppBundleIdentifier", max(around, key=len))):
+        if isinstance(holder, dict) and isinstance(holder.get(key), str) and holder[key] != new_ids[app]:
+            holder[key] = new_ids[app]
+            changed = True
+    return changed
 
 
 def _with_own_keychain_groups(entitlements, own):
