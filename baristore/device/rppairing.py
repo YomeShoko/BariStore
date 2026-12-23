@@ -171,20 +171,9 @@ class Control:
                 c._verify(PairingRecord(identity, Peer()), False)
             except NotPaired:
                 pass
-            record = c._setup(identity, name, about, pin)
-            c._ended()
-            return record
+            return c._setup(identity, name, about, pin)
         finally:
             c.close()
-
-    def _ended(self):
-        """Waits for the device to close the connection, as it does once it has kept the pairing (pymobiledevice3)."""
-        self.sock.settimeout(3)
-        try:
-            said = self.sock.recv(4096)
-            log("device: after pairing it %s" % ("said %d bytes more" % len(said) if said else "closed the connection"))
-        except OSError as e:
-            log("device: after pairing it left the connection open (%s)" % e)
 
     def _setup(self, identity, name, about, pin):
         said = lambda d, k: d[k] if isinstance(d.get(k), str) else ""
@@ -234,9 +223,6 @@ class Control:
             info = {}
         info = info if isinstance(info, dict) else {}
         irk = info.get("altIRK")
-        log("device: paired; it sent %s key and %s" % (
-            "its" if len(device.get(tlv8.PUBLIC_KEY, b"")) == 32 else "no",
-            ", ".join(sorted(info)) or "nothing on itself"))
         return PairingRecord(identity, Peer(
             said(about, "udid") or said(info, "remotepairing_udid"), said(about, "identifier"),
             said(about, "name") or said(info, "name"), said(about, "model") or said(info, "model"),
@@ -271,7 +257,7 @@ class Control:
         key = crypto.hkdf_sha512(self.psk, b"Pair-Verify-Encrypt-Salt", b"Pair-Verify-Encrypt-Info")
         if (identified or record.peer.public_key) and \
                 not self._identified(m2, key, record, public, device) and identified:
-            raise Stranger("it did not prove that it is the paired device")
+            raise Stranger()
         identifier = record.host.identifier.encode()
         signature = record.host.sign(public + identifier + device)
         inner = tlv8.encode([(tlv8.IDENTIFIER, identifier), (tlv8.SIGNATURE, signature)])

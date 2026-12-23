@@ -317,18 +317,13 @@ def advertised(service, asked_of, wait, every=False):
         s.bind(("0.0.0.0", 0))
 
         def ask(name, kind, to):
-            unsent = {}
             for address in to:
                 try:
                     s.sendto(mdns.question(name, kind), (address, mdns.PORT))
                 except OSError as e:
                     if len(to) == 1:
                         raise
-                    why = e.strerror or str(e)
-                    unsent[why] = unsent.get(why, 0) + 1
-            if unsent:      # one line: a line each (some 230) pushed all else out of a tester's log
-                log("device: mDNS question to %d addresses; not sent: %s" % (
-                    len(to), ", ".join("%s × %d" % x for x in unsent.items())))
+                    log("device: mDNS question to %s: %s" % (netinfo.shown(address), e.strerror or e))
 
         ask(service, mdns.PTR, asked_of)
         end, asked = time.monotonic() + wait, False

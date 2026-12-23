@@ -183,15 +183,11 @@ def connect(app, d):
     wifi, asked = around()
     last = d.about.get("host") or ""
     last = last if netinfo.beside(wifi, last) else ""
-    asked = [last] * bool(last) + asked         # first, and twice: one question may be lost
 
     def places():
         if last and d.about.get("port"):
             yield last, d.about["port"]
-        found = answering(session.SERVICE, wifi, asked)
-        log("devices: looking for it: %s" % (", ".join("%s:%d%s" % (
-            netinfo.shown(h), p, " (its last address)" * (h == last)) for h, p, _ in found) or "nothing answers"))
-        for host, port, _ in found:
+        for host, port, _ in answering(session.SERVICE, wifi, asked):
             yield host, port
         if last:
             yield last, session.PAIRING_PORT
@@ -204,11 +200,10 @@ def connect(app, d):
         try:
             s = session.Session(record, where, identified=True)
         except session.NotPaired:
-            log("devices: %s:%d does not know this pairing" % (netinfo.shown(where[0]), where[1]))
             refused = refused or where[0] == last
             continue
         except session.OpenError as e:
-            log("devices: %s:%d: %s" % (netinfo.shown(where[0]), where[1], e))
+            log("devices: %s: %s" % (netinfo.shown(where[0]), e))
             continue
         d.save(host=where[0], port=where[1])
         return s
