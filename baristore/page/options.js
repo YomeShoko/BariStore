@@ -39,7 +39,7 @@ VIEWS.home_options = () => {
       ${navRow("push({kind:'enterprises'})", sq("cert", COLOURS.purple), t("Added certificates"), st.enterprise.length || "")}
       ${navRow("push({kind:'install'})", sq("sliders", COLOURS.orange), t("Install options"))}
       ${navRow("push({kind:'loopback'})", sq("shield", COLOURS.blue), t("Loopback VPN"))}
-      ${navRow("push({kind:'proxy'})", sq("server", COLOURS.slate), t("Proxy"), `<bdi dir="ltr">${esc(set.proxy.server)}</bdi>`)}
+      ${navRow("push({kind:'proxy'})", sq("server", COLOURS.slate), t("Proxy"), set.proxy ? set.proxy.on ? `<bdi dir="ltr">${esc(set.proxy.server)}</bdi>` : t("Off") : "")}
       ${navRow("push({kind:'scripts'})", sq("code", COLOURS.red), t("JIT scripts"), (S.scripts || []).length || "")}</div>
     <div class="card ics">
       ${navRow("push({kind:'appearance'})", sq("moon", COLOURS.indigo), t("Appearance"), t(THEMES[set.theme || "system"]))}
@@ -51,33 +51,51 @@ VIEWS.home_options = () => {
       ${navRow("push({kind:'about'})", sq("info", COLOURS.brand), t("About"), ver(S.version))}</div>
     ${foot(t("MIT licence. No tracking. Optional features contact their configured services."))}`;
 };
-/** Options › Proxy: for a network where servers cannot be reached straight (issue 98). A password kept is only said
- *  to be there (http.proxy_shown); left empty it stays, while the server and the user name do. */
+/** Options › Proxy: for a network where servers cannot be reached straight (issue 98). The form while there is none;
+ *  one that connected is shown instead, with its switch, until it is removed. `S.proxy_check`: the one being tried, or
+ *  the last that did not connect, also when the page was left and opened again meanwhile. */
+const proxyBusy = (p) => p.busy || !!S.proxy_check?.busy;
 VIEWS.proxy = (p) => {
-  const set = S.settings.proxy, kind = p.proxy || set.kind;
+  const set = S.settings.proxy, check = S.proxy_check, trying = proxyBusy(p), busy = trying ? "disabled" : "";
+  const wrong = trying ? "" : p.error || check?.error;
+  const error = wrong ? `<div class="notice bad">${esc(tr(wrong))}</div>` : "";
+  const about = foot(t("Sources, modules, downloads and Apple are reached through it. It is used only once it connects."));
+  if (set) return pageHtml(t("Proxy"), `<div class="card ics"><div class="li">${sq("server", COLOURS.slate)}
+      <div class="grow"><div class="ell"><bdi dir="ltr">${esc(set.server)}</bdi></div>
+      <div class="muted small ell">${set.kind === "http" ? "HTTP" : "SOCKS5"}${set.user ? ` · <bdi>${esc(set.user)}</bdi>` : ""}</div></div>
+      <button class="get iconbtn danger" aria-label="${t("Remove")}" ${busy} onclick="askProxy('proxy_on', { on: false, forget: true })">${ic("trash")}</button></div>
+      ${toggleRow("proxy", trying ? t("Checking…") : t("Use a proxy"), "", p.on ?? (trying || set.on), trying)}</div>${about}${error}`);
+  const kind = p.proxy || check?.kind || "http";
   const field = (id, more) => `<input class="field" id="proxy${id}" autocapitalize="none" autocorrect="off" spellcheck="false"
-      ${more} onkeydown="if(event.key==='Enter')saveProxy()">`;
+      ${busy} ${more} onkeydown="if(event.key==='Enter')saveProxy()">`;
   return pageHtml(t("Proxy"), `<div class="seg">${[["http", "HTTP"], ["socks5", "SOCKS5"]].map(([v, l]) =>
-      `<button class="${kind === v ? "on" : ""}" data-v="${v}" onclick="cur().proxy = this.dataset.v; render()">${l}</button>`).join("")}</div>
+      `<button class="${kind === v ? "on" : ""}" data-v="${v}" ${busy} onclick="cur().proxy = this.dataset.v; render()">${l}</button>`).join("")}</div>
     <div class="card" style="margin-top:16px">
-      ${field("server", `inputmode="url" dir="ltr" placeholder="192.168.1.5:7890" aria-label="${t("Proxy")}" value="${esc(p.server ?? set.server)}" oninput="cur().server = this.value"`)}
-      ${field("user", `autocomplete="off" placeholder="${t("User name (optional)")}" value="${esc(p.user ?? set.user)}" oninput="cur().user = this.value"`)}
-      ${field("password", `type="password" autocomplete="off" placeholder="${set.password ? "••••••••" : t("Password (optional)")}"`)}</div>
-    ${foot(t("Sources, modules, downloads and Apple are reached through this proxy. Leave the server empty for none."))}
-    ${p.error ? `<div class="notice bad">${esc(tr(p.error))}</div>` : ""}
-    <div class="btns"><button class="btn" onclick="saveProxy()">${t("Save")}</button></div>`);
+      ${field("server", `inputmode="url" dir="ltr" placeholder="192.168.1.5:7890" aria-label="${t("Proxy")}" value="${esc(p.server ?? check?.server ?? "")}" oninput="cur().server = this.value"`)}
+      ${field("user", `autocomplete="off" placeholder="${t("User name (optional)")}" value="${esc(p.user ?? check?.user ?? "")}" oninput="cur().user = this.value"`)}
+      ${field("password", `type="password" autocomplete="off" placeholder="${t("Password (optional)")}"`)}</div>
+    ${about}${error}
+    <div class="btns"><button class="btn" ${busy} onclick="saveProxy()">${trying ? t("Checking…") : t("Connect")}</button></div>`);
 };
-async function saveProxy() {
-  const p = cur();
+function saveProxy() {
+  if (proxyBusy(cur())) return;
   letFocusGo();
-  const r = await act("proxy", { kind: p.proxy || S.settings.proxy.kind, server: $("#proxyserver").value,
-    user: $("#proxyuser").value, password: $("#proxypassword").value });
-  p.error = r.ok ? "" : r.message;
-  if (r.ok) {
-    p.proxy = p.server = p.user = undefined;
-    $("#proxypassword").value = "";
-    toast(r.message);
-  }
+  askProxy("proxy", { kind: cur().proxy || S.proxy_check?.kind || "http", server: $("#proxyserver").value, user: $("#proxyuser").value,
+    password: $("#proxypassword").value });
+}
+/** Off and removed at once; on, or a new one, once BariStore reached the internet through it. */
+async function askProxy(action, what) {
+  const p = cur();
+  p.on = what.on;
+  p.busy = true;
+  p.error = "";
+  render();
+  const r = await act(action, what);
+  p.busy = false;
+  p.on = undefined;
+  if (r.ok) p.proxy = p.server = p.user = undefined;
+  else p.error = r.message;
+  if (r.message && (r.ok || cur().kind !== "proxy")) toast(r.message, !r.ok);
   render();
 }
 VIEWS.account = () => {

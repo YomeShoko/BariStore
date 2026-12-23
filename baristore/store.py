@@ -501,6 +501,8 @@ def offline():
 
 def why(e):
     """A sentence for what went wrong reaching a source; the log keeps the cause."""
+    if isinstance(e, http.ProxyError) and e.own:
+        return e.said
     text = str(e)
     if text.startswith("DNS lookup failed"):
         return NOT_FOUND

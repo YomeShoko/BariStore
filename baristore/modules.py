@@ -20,7 +20,7 @@ import urllib.parse
 import zipfile
 
 from . import links, state
-from .http import dial
+from .http import dial, proxy_for
 from .log import line as log
 
 LIMIT = 512 << 10
@@ -69,7 +69,7 @@ def download(url, limit=LIMIT):
         ips = socket.getaddrinfo(u.hostname, 443, type=socket.SOCK_STREAM)
         require(ips and all(ipaddress.ip_address(a[4][0]).is_global for a in ips))
         c = http.client.HTTPSConnection(u.hostname, timeout=10, context=ssl.create_default_context())
-        c._create_connection = lambda *args, **kw: dial("https", u.hostname, 443, 10, ips[0][4][0])
+        c._create_connection = lambda *args, **kw: dial(u.hostname, 443, 10, proxy_for("https", u.hostname), ips[0][4][0])
         try:
             c.request("GET", urllib.parse.urlunsplit(("", "", u.path or "/", u.query, "")),
                       headers={"User-Agent": "BariStore", "Accept-Encoding": "identity"})
@@ -880,7 +880,7 @@ def private_download(app, key, v):
             payload["remember"] = True
     grant = None
     c = http.client.HTTPSConnection(u.hostname, timeout=60, context=ssl.create_default_context())
-    c._create_connection = lambda *args, **kw: dial("https", u.hostname, 443, 60, ips[0][4][0])
+    c._create_connection = lambda *args, **kw: dial(u.hostname, 443, 60, proxy_for("https", u.hostname), ips[0][4][0])
     directory = state.path("ipas")
     os.makedirs(directory, exist_ok=True)
     progress = app.downloading()

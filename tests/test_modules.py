@@ -22,6 +22,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 MID = "org.example.notes"
 OTHER = "org.example.second"
 URL = "https://example.org/a.bsm"
+PROXY = ("http", "10.0.0.2", 80, None, None)
 
 
 def package(key=None, **args):
@@ -273,6 +274,10 @@ class Modules(unittest.TestCase):
             self.assertNotIn(token, json.dumps(b.model()))
             b.private_download(self.a, row["key"], v)
             self.assertEqual(self.a.open_app.call_count, 1)
+            state.save_settings({"proxy": "http://10.0.0.2:80", "proxy_on": True})
+            with patch.object(b, "dial") as dial:
+                conn.return_value._create_connection()
+                dial.assert_called_once_with("example.org", 443, 60, PROXY, "8.8.8.8")
             self.assertEqual(conn.return_value.request.call_args.args[-1]["Authorization"], "Bearer "+token)
             self.req("disconnect", id=MID)
             self.assertFalse(os.path.exists(b.path(MID, "provider.json")))
@@ -383,9 +388,11 @@ class Modules(unittest.TestCase):
     def test_downloads_use_the_proxy_at_the_checked_address(self):
         with patch.object(b.socket, "getaddrinfo", return_value=[(0, 0, 0, 0, ("8.8.8.8", 443))]), \
                 patch.object(b, "dial", side_effect=OSError("stop")) as dial:
-            with self.assertRaisesRegex(OSError, "stop"):
-                b.download(URL)
-            dial.assert_called_once_with("https", "example.org", 443, 10, "8.8.8.8")
+            for on, proxy in ((True, PROXY), (False, None)):
+                state.save_settings({"proxy": "http://10.0.0.2:80", "proxy_on": on})
+                with self.assertRaisesRegex(OSError, "stop"):
+                    b.download(URL)
+                dial.assert_called_with("example.org", 443, 10, proxy, "8.8.8.8")
 
     def test_unsigned_never_automatic(self):
         self.add()

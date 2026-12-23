@@ -312,10 +312,11 @@ A free Apple ID's profiles last 7 days. **Refresh all** (My Apps, `baristore ref
   while the Picture in Picture keeps a-Shell running.
 
 **Options › Proxy** is for networks where these servers cannot be reached straight: an HTTP or a SOCKS5 proxy, with a
-user name and password or without. Sources, modules, downloads and Apple go through it (`http.dial`), the device never
-does. The proxy is given the server's name, so a blocked DNS does not matter (a module's server is looked up here as
-well: only public addresses are allowed). The password is kept in `settings.json` and not sent back to the page. Without
-one, `https_proxy` or `all_proxy` set in a-Shell is used, as `curl` does for the install line.
+user name and password or without. It is kept only once GitHub or Apple answered through it (`http.try_proxy`), and its
+switch turns it off without forgetting it. Sources, modules, downloads and Apple go through it (`http.dial`), the device
+never does. The proxy is given the server's name, so a blocked DNS does not matter (a module's server is looked up here
+as well: only public addresses are allowed). The password is kept in `settings.json` and not sent back to the page. With
+none on, `https_proxy` or `all_proxy` set in a-Shell is used, as `curl` does for the install line.
 
 ## Links
 

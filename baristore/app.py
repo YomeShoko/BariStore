@@ -162,7 +162,14 @@ def _bounded(f, secs, why, late=None):
 
 def said(e):
     """An error as the page says it: a connection the device ended has only a
-    protocol's words, which the log has."""
+    protocol's words, which the log has; what is wrong at the proxy is said
+    as such, whatever was asked through it."""
+    cause = e
+    while cause is not None:
+        if isinstance(cause, http.ProxyError) and (cause.own or cause is e):
+            log("%s" % e)
+            return store.why(cause)
+        cause = cause.__cause__
     if isinstance(e, (TcpError, XpcError)):
         log("device: %s" % e)
         return session_mod.NO_ANSWER
@@ -298,6 +305,7 @@ class App:
         self.cert_kept = None           # (team id, certificate) Apple gave this run, which an install verified
         self.read_once = threading.Event()      # the sources were read since the start (a link's app waits: E5)
         self.link_seq = 0
+        self.proxy_tries = 0                    # how many proxies were tried or turned off (_use_proxy)
         self.tasks = 0                          # how many have started (quiet)
         if not reading:
             flow.adopt_lab_pairing()
@@ -316,7 +324,7 @@ class App:
              "catalog": store.cached_catalog(), "sources": store.sources(), "refreshing": False,
              "device_apps": saved_device_apps(), "device_checked": False, "app_ids": None, "self_update": None, "updated": None,
              "news": store.cached_news(), "lc_apps": lcapps.saved(), "imported": None, "catalog_rev": 0,
-             "link": None, "added": None}
+             "link": None, "added": None, "proxy_check": None}
         record = flow.load_record()
         if record:
             i["setup"].update(paired=True, udid=record.peer.udid, device_name=record.peer.name)
@@ -358,7 +366,7 @@ class App:
             d["jit_auto"] = jit.choose(e.name, e.bundle_id, e.jit_requests, self.facts, read=e.jit_read)
             entries.append(d)
         settings = state.settings()
-        settings["proxy"] = http.proxy_shown(settings["proxy"])
+        settings["proxy"] = http.proxy_shown(settings)
         with self.lock:
             i = self.i
             # A device match alone gives us no signing record or IPA for a refresh (#87).
@@ -388,7 +396,9 @@ class App:
                     # A link to show (links.py): what it opens, once made ready.
                     "link": {k: v for k, v in i["link"].items() if k != "read"} if i["link"] else None,
                     # An IPA Add IPA downloaded from a link, for its page (feature 8).
-                    "added": i["added"]}
+                    "added": i["added"],
+                    # The proxy being tried, or the last one that did not connect.
+                    "proxy_check": i["proxy_check"]}
 
     def catalog(self):
         with self.lock:
@@ -491,7 +501,8 @@ class App:
                     result, error, summary = None, str(e), True
                 except (TaskError, gsa.LoginError, portal_mod.PortalError, install.InstallError,
                         session_mod.OpenError, bundle.BundleError, p12.P12Error, jit.JitError,
-                        services.ServiceError, XpcError, RuntimeError, ValueError, OSError, TimeoutError) as e:
+                        services.ServiceError, XpcError, http.ProxyError, RuntimeError, ValueError, OSError,
+                        TimeoutError) as e:
                     result, error = None, said(e)
                 except Exception as e:
                     log("task: %s crashed:\n%s" % (title, traceback.format_exc()))
@@ -1140,27 +1151,60 @@ class App:
 
     def set_proxy(self, kind, server, user, password):
         """Options › Proxy: the HTTP or SOCKS5 (`kind`) proxy for what
-        BariStore asks of the internet (`server` "": none); the sources are
-        read again through it. A `password` left empty is the one kept, while
-        it is the same proxy and user. A whole address is taken as well."""
+        BariStore asks of the internet, kept and used once it connects. A
+        whole address is taken as well."""
         server, user = server.strip(), user.strip()
-        kept = state.settings()["proxy"]
-        address = server if not server or "://" in server else "%s://%s" % (kind, server)
         try:
-            if address:
-                kind, host, port, *own = http.proxy_address(address)
-                if user or password:
-                    own = [user, password]
-                if kept and not password and http.proxy_address(kept)[:4] == (kind, host, port, user):
-                    own = [user, http.proxy_address(kept)[4]]
-                secret = "" if own[0] is None else ":".join(urllib.parse.quote(v, safe="") for v in own) + "@"
-                address = "%s://%s%s:%d" % (kind, secret, "[%s]" % host if ":" in host else host, port)
-                http.proxy_address(address)
+            server = server if "://" in server else "%s://%s" % (kind, server)
+            kind, host, port, *own = http.proxy_address(server)
+            if not urllib.parse.urlsplit(server).port:
+                raise ValueError("no port")
+            if user or password:
+                own = [user, password]
+            secret = "" if own[0] is None else ":".join(urllib.parse.quote(v, safe="") for v in own) + "@"
+            address = "%s://%s%s:%d" % (kind, secret, "[%s]" % host if ":" in host else host, port)
+            http.proxy_address(address)
         except ValueError:
             raise TaskError("Enter an HTTP or SOCKS5 proxy, such as 192.168.1.5:7890.")
-        state.save_settings({"proxy": address})
+        return self._use_proxy(address)
+
+    def turn_proxy(self, on, forget=False):
+        """Its switch: off at once, kept unless `forget`; on once it connects."""
+        kept = state.settings()["proxy"]
+        if on and kept:
+            return self._use_proxy(kept)
+        with self.lock:
+            self.proxy_tries += 1
+            self.i["proxy_check"] = None
+            state.save_settings({"proxy": "" if forget else kept, "proxy_on": False})
         self.refresh_catalog()
-        return "Saved."
+        return ""
+
+    def _use_proxy(self, address):
+        """Nothing changes unless the internet is reached through it. The
+        page is told by `proxy_check` too: it may be left, or loaded again,
+        before this ends."""
+        shown = dict(http.proxy_shown({"proxy": address, "proxy_on": True}), busy=True, error="")
+        with self.lock:
+            self.proxy_tries = tried = self.proxy_tries + 1
+            self.i["proxy_check"] = shown
+        error = ""
+        try:
+            github, _ = http.try_proxy(address)
+        except http.ProxyError as e:
+            log("%s" % e)
+            error = e.said
+        with self.lock:
+            if tried != self.proxy_tries:
+                raise TaskError("Cancelled.")       # turned off, or another one tried, meanwhile
+            self.i["proxy_check"] = dict(shown, busy=False, error=error) if error else None
+            if not error:
+                state.save_settings({"proxy": address, "proxy_on": True})
+        if error:
+            raise TaskError(error)
+        log("proxy: connected, GitHub %s" % ("answers" if github else "does not answer"))
+        self.refresh_catalog()
+        return "The proxy is connected." if github else "The proxy is connected, but GitHub does not answer through it."
 
     def set_anisette(self, url):
         """Options › Anisette server: "" for automatic, else one of

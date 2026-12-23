@@ -862,6 +862,8 @@ def action(app, r, web):
             return ok(app.set_channel(_s(r, "bundle_id"), _s(r, "channel")))
         if name == "proxy":
             return ok(app.set_proxy(_s(r, "kind"), _s(r, "server"), _s(r, "user"), _s(r, "password")))
+        if name == "proxy_on":
+            return ok(app.turn_proxy(r.get("on") is True, r.get("forget") is True))
         if name == "anisette":
             return ok(app.set_anisette(_s(r, "url")))
         if name == "anisette_add":
@@ -907,7 +909,7 @@ def action(app, r, web):
             return started("Certificate for LiveContainer", lambda a: a.lc_certificate())
         if name == "settings":
             patch = r.get("settings") if isinstance(r.get("settings"), dict) else {}
-            state.save_settings({k: v for k, v in patch.items() if k != "proxy"})      # set_proxy looks at it first
+            state.save_settings({k: v for k, v in patch.items() if not k.startswith("proxy")})      # tried first (_use_proxy)
             if "theme" in patch:
                 # BariStore's own view follows, from a thread of its own: the page has its answer first.
                 threading.Thread(target=bridge_follows, args=(web,), daemon=True, name="bridge-setting").start()
