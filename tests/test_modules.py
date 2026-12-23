@@ -380,6 +380,13 @@ class Modules(unittest.TestCase):
             self.m.update_all()
             self.assertEqual([c.args[0] for c in one.call_args_list], [OTHER])
 
+    def test_downloads_use_the_proxy_at_the_checked_address(self):
+        with patch.object(b.socket, "getaddrinfo", return_value=[(0, 0, 0, 0, ("8.8.8.8", 443))]), \
+                patch.object(b, "dial", side_effect=OSError("stop")) as dial:
+            with self.assertRaisesRegex(OSError, "stop"):
+                b.download(URL)
+            dial.assert_called_once_with("https", "example.org", 443, 10, "8.8.8.8")
+
     def test_unsigned_never_automatic(self):
         self.add()
         with patch.object(b,"download",return_value=package(version="1.0.1")):

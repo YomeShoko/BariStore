@@ -880,7 +880,7 @@ def private_download(app, key, v):
             payload["remember"] = True
     grant = None
     c = http.client.HTTPSConnection(u.hostname, timeout=60, context=ssl.create_default_context())
-    c._create_connection = lambda *args, **kw: socket.create_connection((ips[0][4][0], 443), 60)
+    c._create_connection = lambda *args, **kw: dial("https", u.hostname, 443, 60, ips[0][4][0])
     directory = state.path("ipas")
     os.makedirs(directory, exist_ok=True)
     progress = app.downloading()
