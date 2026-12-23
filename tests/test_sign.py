@@ -274,6 +274,48 @@ class Bundles(unittest.TestCase):
             sealed = plistlib.loads(z.read(ext + "/_CodeSignature/CodeResources"))
             self.assertEqual(sealed["files"]["Info.plist"], hashlib.sha1(z.read(ext + "/Info.plist")).digest())
 
+    def test_background_tasks_keep_their_names(self):
+        tasks = ["com.a.refresh", "com.apple.sync", "com.a", "other"]
+        z = self.sign_files([("Payload/A.app/Info.plist", info("com.a", "A", {"BGTaskSchedulerPermittedIdentifiers": tasks}), 0o644),
+                             ("Payload/A.app/A", macho(0x8000), 0o755)])
+        self.assertEqual(plistlib.loads(z.read("Payload/A.app/Info.plist"))["BGTaskSchedulerPermittedIdentifiers"],
+                         tasks + ["com.a.T.refresh", "com.a.T"])
+
+    def test_files_that_only_look_like_code(self):
+        """A Java class, an object file and a dSYM's are sealed as any other file; no file is left without a mode;
+        names in UTF-8 whose flag was left out are read as UTF-8."""
+        obj = bytearray(macho(0x8000))
+        obj[12:16] = struct.pack("<I", 1)
+        odd = {"Main.class": b"\xca\xfe\xba\xbe\0\0\0\x34" + b"j" * 40, "x.o": bytes(obj), "Şarkı.txt": b"song"}
+
+        def unflag(src):
+            with open(src, "rb") as f:
+                data = bytearray(f.read())
+            name = "Payload/A.app/Şarkı.txt".encode()
+            for sig, flags, at in ((b"PK\x03\x04", 6, 30), (b"PK\x01\x02", 8, 46)):
+                k = data.index(name)
+                while data[k - at:k - at + 4] != sig:
+                    k = data.index(name, k + 1)
+                data[k - at + flags + 1] &= ~8
+                if at == 46:
+                    data[k - at + 38:k - at + 42] = bytes(4)      # and packed without modes
+            with open(src, "wb") as f:
+                f.write(data)
+        z = self.sign_files([("Payload/A.app/Info.plist", info("com.a", "A"), 0o644), ("Payload/A.app/A", macho(0x8000), 0o755)]
+                            + [("Payload/A.app/" + n, d, 0o644) for n, d in odd.items()], change=unflag)
+        sealed = plistlib.loads(z.read("Payload/A.app/_CodeSignature/CodeResources"))["files"]
+        for n, d in odd.items():
+            self.assertEqual(z.read("Payload/A.app/" + n), d, n)
+            self.assertEqual(sealed[n], hashlib.sha1(d).digest(), n)
+            self.assertEqual(z.getinfo("Payload/A.app/" + n).external_attr >> 16 & 0o777, 0o644, n)
+
+    def test_extensions_never_share_an_identifier(self):
+        from baristore import install
+        b = lambda d, i: bundle.Bundle(d, bundle.APP, i, "", "", "", {})
+        main = b("A.app", "com.new")
+        ids = install.identifiers([main, b("A.app/a", "com.old.share.ui"), b("A.app/b", "com.old.action.ui")], main, "com.new.T")
+        self.assertEqual(sorted(ids.values()), ["com.new.T", "com.new.T.ui", "com.new.T.ui2"])
+
     def test_own_keychain_groups(self):
         """The keychain access groups a bundle came signed with join the
         profile's under this team, after them, those the profile allows

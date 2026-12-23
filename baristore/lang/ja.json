@@ -1037,5 +1037,17 @@
  "Sign in to download this app.": "サインインしてこのアプリをダウンロードしてください。",
  "Private downloads cannot be shared.": "非公開のダウンロードは共有できません。",
  "App resources": "アプリのリソース",
- "Disconnect provider": "提供元との連携を解除"
+ "Disconnect provider": "提供元との連携を解除",
+ "iOS paused BariStore. Open Settings again.": "iOSがBariStoreを一時停止しました。「設定」をもう一度開いてください。",
+ "If the floating window pauses, tap its play button.": "小窓が一時停止したら、再生ボタンをタップしてください。",
+ "Proxy": "プロキシ",
+ "Sources, modules, downloads and Apple are reached through this proxy. Leave the server empty for none.": "ソース、モジュール、ダウンロード、Appleへの接続にこのプロキシを使います。使わない場合はサーバを空のままにします。",
+ "Enter an HTTP or SOCKS5 proxy, such as 192.168.1.5:7890.": "HTTPまたはSOCKS5プロキシを入力してください（例：192.168.1.5:7890）。",
+ "User name (optional)": "ユーザ名（オプション）",
+ "Password (optional)": "パスワード（オプション）",
+ "Save": "保存",
+ "Saved.": "保存しました。",
+ "The disk image's files do not match. Try again later.": "ディスクイメージのファイルが一致しません。後でもう一度お試しください。",
+ "It was updated outside BariStore. Refresh it there.": "BariStore以外で更新されています。そちらで更新してください。",
+ "its certificate's profile was renewed": "証明書のプロファイルが更新されたため"
 }

@@ -342,7 +342,7 @@ pairing is tried three times (owner, 1.5.0: a device restored from another one s
   it is called failed; its IPA stays staged until then. RSD's heartbeat service closes at once: not used.
 - **Profiles are read from the device** (issue 89): another tool's refresh changes the date My Apps shows; an app
   another tool updated is not signed again from the older IPA.
-- **Proxy** (issue 98; Sources › Proxy, `http.proxy_address`): HTTP only, before the environment's.
+- **Proxy** (issue 98; Options › Proxy, `http.dial`): HTTP or SOCKS5, for all but the device; its password never reaches the page.
 - **Loopback-free** (issue 97): RemotePairing (49152) resets the device's own addresses and lockdownd needs a record
   a computer makes: no way found yet. Pairing files of iOS 26 (issues 59, 92) are later work.
 - What a module gives the page goes into its HTML as it is: `modules.validate` keeps quotes and tags out.

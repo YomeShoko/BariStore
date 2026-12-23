@@ -39,6 +39,7 @@ VIEWS.home_options = () => {
       ${navRow("push({kind:'enterprises'})", sq("cert", COLOURS.purple), t("Added certificates"), st.enterprise.length || "")}
       ${navRow("push({kind:'install'})", sq("sliders", COLOURS.orange), t("Install options"))}
       ${navRow("push({kind:'loopback'})", sq("shield", COLOURS.blue), t("Loopback VPN"))}
+      ${navRow("push({kind:'proxy'})", sq("server", COLOURS.slate), t("Proxy"), `<bdi dir="ltr">${esc(set.proxy.server)}</bdi>`)}
       ${navRow("push({kind:'scripts'})", sq("code", COLOURS.red), t("JIT scripts"), (S.scripts || []).length || "")}</div>
     <div class="card ics">
       ${navRow("push({kind:'appearance'})", sq("moon", COLOURS.indigo), t("Appearance"), t(THEMES[set.theme || "system"]))}
@@ -50,6 +51,35 @@ VIEWS.home_options = () => {
       ${navRow("push({kind:'about'})", sq("info", COLOURS.brand), t("About"), ver(S.version))}</div>
     ${foot(t("MIT licence. No tracking. Optional features contact their configured services."))}`;
 };
+/** Options › Proxy: for a network where servers cannot be reached straight (issue 98). A password kept is only said
+ *  to be there (http.proxy_shown); left empty it stays, while the server and the user name do. */
+VIEWS.proxy = (p) => {
+  const set = S.settings.proxy, kind = p.proxy || set.kind;
+  const field = (id, more) => `<input class="field" id="proxy${id}" autocapitalize="none" autocorrect="off" spellcheck="false"
+      ${more} onkeydown="if(event.key==='Enter')saveProxy()">`;
+  return pageHtml(t("Proxy"), `<div class="seg">${[["http", "HTTP"], ["socks5", "SOCKS5"]].map(([v, l]) =>
+      `<button class="${kind === v ? "on" : ""}" data-v="${v}" onclick="cur().proxy = this.dataset.v; render()">${l}</button>`).join("")}</div>
+    <div class="card" style="margin-top:16px">
+      ${field("server", `inputmode="url" dir="ltr" placeholder="192.168.1.5:7890" aria-label="${t("Proxy")}" value="${esc(p.server ?? set.server)}" oninput="cur().server = this.value"`)}
+      ${field("user", `autocomplete="off" placeholder="${t("User name (optional)")}" value="${esc(p.user ?? set.user)}" oninput="cur().user = this.value"`)}
+      ${field("password", `type="password" autocomplete="off" placeholder="${set.password ? "••••••••" : t("Password (optional)")}"`)}</div>
+    ${foot(t("Sources, modules, downloads and Apple are reached through this proxy. Leave the server empty for none."))}
+    ${p.error ? `<div class="notice bad">${esc(tr(p.error))}</div>` : ""}
+    <div class="btns"><button class="btn" onclick="saveProxy()">${t("Save")}</button></div>`);
+};
+async function saveProxy() {
+  const p = cur();
+  letFocusGo();
+  const r = await act("proxy", { kind: p.proxy || S.settings.proxy.kind, server: $("#proxyserver").value,
+    user: $("#proxyuser").value, password: $("#proxypassword").value });
+  p.error = r.ok ? "" : r.message;
+  if (r.ok) {
+    p.proxy = p.server = p.user = undefined;
+    $("#proxypassword").value = "";
+    toast(r.message);
+  }
+  render();
+}
 VIEWS.account = () => {
   const st = S.setup, set = S.settings;
   const anisette = navRow("push({kind:'anisette'})", sq("server", COLOURS.grey), t("Anisette server"),

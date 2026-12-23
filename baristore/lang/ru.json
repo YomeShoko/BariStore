@@ -1142,5 +1142,17 @@
  "Sign in to download this app.": "Войдите, чтобы скачать приложение.",
  "Private downloads cannot be shared.": "Нельзя делиться частными загрузками.",
  "App resources": "Ресурсы приложения",
- "Disconnect provider": "Отключить поставщика"
+ "Disconnect provider": "Отключить поставщика",
+ "iOS paused BariStore. Open Settings again.": "iOS приостановила BariStore. Снова откройте Настройки.",
+ "If the floating window pauses, tap its play button.": "Если плавающее окно встанет на паузу, нажмите в нём кнопку воспроизведения.",
+ "Proxy": "Прокси",
+ "Sources, modules, downloads and Apple are reached through this proxy. Leave the server empty for none.": "Источники, модули, загрузки и Apple открываются через этот прокси. Оставьте сервер пустым, чтобы его не использовать.",
+ "Enter an HTTP or SOCKS5 proxy, such as 192.168.1.5:7890.": "Введите HTTP- или SOCKS5-прокси, например 192.168.1.5:7890.",
+ "User name (optional)": "Имя пользователя (необязательно)",
+ "Password (optional)": "Пароль (необязательно)",
+ "Save": "Сохранить",
+ "Saved.": "Сохранено.",
+ "The disk image's files do not match. Try again later.": "Файлы образа диска не соответствуют друг другу. Повторите попытку позже.",
+ "It was updated outside BariStore. Refresh it there.": "Приложение обновлено вне BariStore. Продлите его там же.",
+ "its certificate's profile was renewed": "профиль его сертификата обновлён"
 }

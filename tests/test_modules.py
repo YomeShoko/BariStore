@@ -70,6 +70,7 @@ class Modules(unittest.TestCase):
         for changes in [dict(id="../account"),dict(id="A"),dict(apiVersion=True),dict(apiVersion=2),dict(code="hello"),
                         dict(version="1.0"),dict(destination=dict(mode="to",scheme="ashell")),
                         dict(sources=["file:///private"]),dict(language=dict(name="A",strings={"Allow":"Go"})),
+                        dict(language=dict(name="A",strings={"Search":'" onpointerdown="x'})),
                         dict(processor={"password":"a"}),dict(icon="not base64"),dict(requests=["apple"]),
                         dict(wasm=base64.b64encode(b"\0asm\1\0\0\0\2\1\0").decode())]:
             with self.subTest(changes=changes), self.assertRaises(ValueError):
@@ -365,6 +366,19 @@ class Modules(unittest.TestCase):
         self.req("toggle", id=MID, value=False)
         with self.assertRaises(ValueError):
             app.selected(row["key"],0,row["versions"][0]["offer"])
+
+    def test_one_module_does_not_stop_the_others_updates(self):
+        for mid in (MID, OTHER):
+            self.add(id=mid)
+        self.m.updates = {mid: dict(auto=True, old="", hash="") for mid in (MID, OTHER)}
+        with patch.object(self.m, "update_one", side_effect=[ValueError("one failed"), None]) as one:
+            with self.assertRaisesRegex(ValueError, "one failed"):
+                self.m.update_all()
+            self.assertEqual([c.args[0] for c in one.call_args_list], [MID, OTHER])
+        self.req("toggle", id=MID, value=False)
+        with patch.object(self.m, "update_one") as one:
+            self.m.update_all()
+            self.assertEqual([c.args[0] for c in one.call_args_list], [OTHER])
 
     def test_unsigned_never_automatic(self):
         self.add()

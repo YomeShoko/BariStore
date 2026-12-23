@@ -72,6 +72,7 @@ VIEWS.home_featured = () => {
   if (!catalogApps().length) {
     const failed = catalogFailures || offlineNow() || C.sources.some((s) => !s.off && s.error);
     if (failed && !S.refreshing) return head + `<div class="empty" style="padding-top:18vh">${t("Could not load sources.")}
+      <p class="small">${srcErrors()}</p>
       <div class="btns"><button class="btn" onclick="${catalogFailures ? "loadCatalog()" : "actShown('catalog_refresh')"}">${t("Try again")}</button>
       <button class="btn sec" onclick="push({kind:'sources'})">${t("Sources")}</button></div></div>`;
     return head + `<div class="empty" style="padding-top:18vh">${S.refreshing ? `<div style="position:relative;height:40px"><span class="spin"></span></div>${t("Loading sources…")}`

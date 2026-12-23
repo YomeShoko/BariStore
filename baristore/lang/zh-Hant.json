@@ -1037,5 +1037,17 @@
  "Sign in to download this app.": "請登入以下載此 App。",
  "Private downloads cannot be shared.": "無法分享私人下載。",
  "App resources": "App 資源",
- "Disconnect provider": "中斷供應商連線"
+ "Disconnect provider": "中斷供應商連線",
+ "iOS paused BariStore. Open Settings again.": "iOS 暫停了 BariStore。請重新打開「設定」。",
+ "If the floating window pauses, tap its play button.": "如果浮動視窗暫停，請點一下其中的播放按鈕。",
+ "Proxy": "代理伺服器",
+ "Sources, modules, downloads and Apple are reached through this proxy. Leave the server empty for none.": "來源、模組、下載項目和 Apple 都會透過此代理伺服器連線。伺服器留空則不使用。",
+ "Enter an HTTP or SOCKS5 proxy, such as 192.168.1.5:7890.": "請輸入 HTTP 或 SOCKS5 代理伺服器，例如 192.168.1.5:7890。",
+ "User name (optional)": "使用者名稱（選填）",
+ "Password (optional)": "密碼（選填）",
+ "Save": "儲存",
+ "Saved.": "已儲存。",
+ "The disk image's files do not match. Try again later.": "磁碟映像的檔案不相符。請稍後再試。",
+ "It was updated outside BariStore. Refresh it there.": "它已在 BariStore 之外更新。請在那裡重新整理。",
+ "its certificate's profile was renewed": "其憑證的描述檔已更新"
 }

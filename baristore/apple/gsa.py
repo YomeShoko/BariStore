@@ -526,7 +526,10 @@ def check_code(gs, spd, way, code):
         if way == DEVICES:
             h = _second_factor_headers(gs, spd, False)
             h["security-code"] = code
-            reply = bare_plist(gs.http.get(gs.url("validateCode"), headers=h).read()) or {}
+            r = gs.http.get(gs.url("validateCode"), headers=h)
+            reply = bare_plist(r.read())
+            if reply is None:
+                raise Other("HTTP %d from Apple" % r.status)    # its server's error: the code was not looked at
             try:
                 check(reply)
                 return True
@@ -545,6 +548,8 @@ def check_code(gs, spd, way, code):
         error = service_error(reply)
         if error and error[0] != "-21669":
             raise Other("Apple refused the code: %s %s" % error)
+        if not error and (r.status == 429 or r.status >= 500):
+            raise Other("HTTP %d from Apple" % r.status)
         return False
     except (http.HttpError, RuntimeError) as e:
         raise Other(str(e)) from e

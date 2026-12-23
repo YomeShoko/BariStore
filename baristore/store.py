@@ -974,7 +974,7 @@ def download(v, progress):
     if os.path.exists(path) and (not v["sha256"] or file_sha256(path) == v["sha256"].lower()) and whole_zip(path):
         return path
     try:
-        r = client().get(v["url"], timeout=1800)
+        r = client().get(v["url"])
     except http.HttpError as e:
         log("store: %s: %s" % (v["url"], e))
         raise RuntimeError("The IPA could not be downloaded. %s" % why(e)) from e
