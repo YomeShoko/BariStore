@@ -392,6 +392,18 @@ class Devices(unittest.TestCase):
         with patch.object(session.rppairing.opack, "decode", side_effect=ValueError("tag")):
             self.paired()
 
+    def test_addresses_nobody_has_are_one_line_of_the_log(self):
+        class Sock(socket.socket):
+            def sendto(self, data, to):
+                if to[0].startswith("127.0.0.3"):
+                    raise OSError(113, "No route to host")
+                return super().sendto(data, to)
+        lines = []
+        with patch.object(session.socket, "socket", Sock), patch.object(session, "log", lines.append):
+            found = session.advertised(session.SERVICE, ["127.0.0.30", "127.0.0.31", self.pad.ip], 0.3, every=True)
+        self.assertEqual([x[0] for x in found], [self.pad.ip])
+        self.assertEqual(lines, ["device: mDNS question to 3 addresses; not sent: No route to host × 2"])
+
     def test_a_lost_answer_is_looked_up(self):
         d = self.paired()
         self.fakes.lose = 1
