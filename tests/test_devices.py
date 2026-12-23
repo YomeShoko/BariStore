@@ -25,7 +25,7 @@ import test_modules  # noqa: E402
 from baristore import app as app_mod, buttons, devices, enterprise, install, modules, package, programs, state  # noqa: E402
 from baristore.device import services, session  # noqa: E402
 from baristore.pairing import netinfo  # noqa: E402
-from baristore.sign import p12  # noqa: E402
+from baristore.sign import bundle, p12  # noqa: E402
 
 MID = "org.example.sideload"
 NOTES = "org.demo.notes"
@@ -236,6 +236,32 @@ class Devices(unittest.TestCase):
         self.assertIsNone(self.run_task(lambda a: devices.remove(a, pad, bid))[1])
         self.assertEqual((len(install.installed()), pad.apps()), (1, []))
         self.assertTrue(os.path.isfile(install.installed()[0].ipa_path))
+
+    def test_one_module_for_every_app_and_livecontainers_copies(self):
+        """Issue 102: a switch for Game Mode on any app, LiveContainer's own copies too, whose identifier is not the
+        IPA's."""
+        m = self.app.modules
+        m.commit(m.preview(test_modules.package(id="org.example.game", name="Game", processor={}, settings={}, installOptions=[
+            {"id": "mode", "title": "Game Mode", "choices": [{"label": "On", "changes": {"info": {"LSSupportsGameMode": True}}},
+                                                             {"label": "Off", "changes": {"info": {"LSSupportsGameMode": False}}}]}]))["token"])
+        lc, got = "com.kdt.livecontainer", []
+        self.app.fetch = lambda v: ipa("lc.ipa", lc)
+        self.app.job, self.app.finish = lambda signer: None, lambda job: ""
+        self.app.sign_and_install = lambda job, path, opts, reuse, e: got.append((path, opts, e)) or "Done."
+        for shown, copy in ((lc, ""), ("com.kdt.LiveContainer2", "LiveContainer2"), ("com.kdt.LiveContainer3", "LiveContainer3")):
+            for index in (1, 2):
+                v = {"url": "https://example.org/lc.ipa", "version": "1", "source_url": "s", "channel": "", "copy": copy}
+                self.app.selected = lambda *a: ({"key": shown, "bundle_id": shown, "name": "LC", "icon": ""}, v)
+                rows = [{"id": "org.example.game", "values": {"mode": index}}]
+                review = {"processors": rows, "approval": m.plan(rows, shown)}
+                self.assertIsNone(self.run_task(lambda a: a.install_version(shown, 0, install.Options(), "", self.ent.serial,
+                                                                            review=review))[1], shown)
+                path, opts, e = got[-1]
+                app = bundle.Ipa(path)
+                if copy:
+                    bundle.livecontainer_copy(app, opts.copy, "TEAM123456")
+                self.assertEqual((app.main_app().id, app.main_app().info["LSSupportsGameMode"]), (shown, index == 1))
+                self.assertIsNotNone(modules.again(m, e), "its next version is changed too")
 
     def test_paired_again_is_one_device(self):
         first = self.paired()

@@ -19,7 +19,7 @@ Neither kind has a network, sockets, the page, files of BariStore or a signing k
 
 ```json
 {
-  "minBariStore": "1.7.0",
+  "minBariStore": "1.6.6",
   "targets": ["org.demo.notes"],
   "assets": {"welcome.txt": "<sha256>"},
   "wasm": "<base64 or the name of an asset>",

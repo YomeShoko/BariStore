@@ -16,8 +16,7 @@ setup's **Switching from another version?** takes here (`switch.py`).
 ## Rules
 
 - This file is the instructions of both agents the owner works with, Claude Code and Codex, one or the other
-  (owner, 2026-12-13): what an agent must know of the project is written here. Codex reads only the first 32 KiB
-  unless told more: keep this file under that, Rules and Layout first. Work locally, one agent on a branch at a
+  (owner, 2026-12-13): what an agent must know of the project is written here. Work locally, one agent on a branch at a
   time: always pull before, push after, and look at what changed meanwhile (owner, 2026-12-23). The owner writes
   Turkish; code, comments and commits are English.
 - Every test passes on Linux, with a-Shell's `cryptography` 3.4.8 too:
@@ -331,7 +330,7 @@ Wi-Fi addresses and the subnet's broadcast, every second while Settings' Develop
 end and for leftovers at the next start. Pairing needs Wi-Fi and the loopback VPN. The first connection after
 pairing is tried three times (a device restored from another one needs it).
 
-## Modules (1.7.0, issue 102; untested on device)
+## Modules (1.6.6, issue 102; untested on device)
 
 `docs/modules/`: the authors' guide, keep it true. One way each:
 

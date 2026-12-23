@@ -1,6 +1,6 @@
 {
   "apiVersion": 1,
-  "minBariStore": "1.7.0",
+  "minBariStore": "1.6.6",
   "id": "org.example.archive",
   "name": "Archive",
   "author": "Example",

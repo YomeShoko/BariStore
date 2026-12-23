@@ -1265,7 +1265,7 @@ def for_elsewhere(app, plan, path_):
 
 
 def settle(path_, opts, original):
-    """An app installed before 1.7.0 kept its modules' changes as references (`opts.effects`), put in at each signing.
+    """An app installed before 1.6.6 kept its modules' changes as references (`opts.effects`), put in at each signing.
     Here they become what they are now, once: (its IPA with them in it, its options)."""
     kept = {}
     with LOCK:

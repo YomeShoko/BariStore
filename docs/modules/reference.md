@@ -11,7 +11,7 @@ An app listing is optional. A news feed, a language pack or one install option c
 | icon | A single Base64 PNG without a data URL prefix, up to 64 KiB and 1024 × 1024. Used for the module and its actions. |
 | sources | An array of up to 100 public HTTPS source URLs. The Sources action asks before using BariStore's normal importer. |
 | featured | Up to 24 catalog bundle IDs or direct IPA listings. See the catalog example below. |
-| minBariStore | The oldest BariStore that can use the module, such as `1.7.0`. Set it when you use anything newer than your users may have: the user is told which version is needed. BariStore before 1.7.0 only says that the module is not valid. |
+| minBariStore | The oldest BariStore that can use the module, such as `1.6.6`. Set it when you use anything newer than your users may have: the user is told which version is needed. BariStore before 1.6.6 only says that the module is not valid. |
 | assets | Files packed beside the manifest: a dictionary from a name to its lowercase SHA-256. Put them in an `assets` folder beside the JSON file and `pack.py` adds and checks them. The whole package is at most 12 MiB. |
 | appActions | Up to eight [buttons on your own apps](runtime.md#add-buttons-to-your-apps) in My Apps. |
 | devices | `tv`, `mobile` or both: [other devices](runtime.md#work-with-other-devices) the user can pair for this module. |
