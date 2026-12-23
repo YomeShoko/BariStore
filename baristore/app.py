@@ -552,8 +552,10 @@ class App:
     def run_job(self, job):
         """`job(self)`; when it failed as Apple ended the saved sign-in (a
         token it refused, or the developer services' 1100 that a step may
-        have taken in), once more after `sign_in_again` (owner, 1.4.4: when
-        Apple refuses in the end, sign-in is asked for)."""
+        have taken in) or no anisette server takes its identity (issues 82,
+        83, 86; one that takes it may just not have answered: they are asked
+        again before the password is), once more after `sign_in_again`
+        (owner, 1.4.4: when Apple refuses in the end, sign-in is asked for)."""
         before = self._ended()
         try:
             return job(self)
@@ -562,7 +564,7 @@ class App:
             if not isinstance(e, (gsa.SessionEnded, portal_mod.SessionEnded)) and (now is None or now is before):
                 raise
             log("apple: the saved sign-in ended: %s" % e)
-            self.sign_in_again(renew=not isinstance(e, gsa.SessionEnded))
+            self.sign_in_again(renew=isinstance(e, gsa.SignInLost) or not isinstance(e, gsa.SessionEnded))
         return job(self)
 
     def _ended(self):
@@ -575,6 +577,8 @@ class App:
         developer services refused the old one), else the Apple ID's
         password asked on the page and a sign-in as setup's, the team kept.
         A command's question is cancelled: it says to open BariStore."""
+        why, end = "Apple ended the saved sign-in of %s. Enter its password to sign in again.", \
+            "Apple ended the saved sign-in. Sign in again in Options."
         if renew:
             try:
                 self.apple()
@@ -582,12 +586,13 @@ class App:
                 return
             except gsa.SessionEnded as e:
                 log("apple: %s" % e)
+                if isinstance(e, gsa.SignInLost):
+                    why, end = "The saved sign-in of %s no longer works. Enter its password to sign in again.", str(e)
         with self.lock:
             email = self.i["setup"]["email"]
-        password = self.ask("password", "Apple ID password",
-                            "Apple ended the saved sign-in of %s. Enter its password to sign in again." % email)
+        password = self.ask("password", "Apple ID password", why % email)
         if not password:
-            raise TaskError("Apple ended the saved sign-in. Sign in again in Options.")
+            raise TaskError(end)
         self.login(email, password, again=True)
 
     def cancel_task(self, wait=0.0):
@@ -1562,7 +1567,7 @@ class App:
             with self.lock:
                 self.i["setup"]["free"] = team.free
             log("apple: the team is %s" % ("a free one" if team.free else "a paid one"))
-        except portal_mod.HeadersUnavailable:
+        except (portal_mod.HeadersUnavailable, portal_mod.SessionEnded):
             raise
         except portal_mod.PortalError as e:
             log("apple: whether the team is free is unknown (%s)" % e)
@@ -2189,7 +2194,8 @@ class App:
         """With an enterprise certificate there is no profile to renew: apps
         signed with another certificate (an Apple ID's, when no one is
         signed in now) are signed again with it; the others last as long as
-        its profile."""
+        its profile. One deleted on the device is forgotten, not installed
+        again."""
         others = []
         for e in entries:
             if e.cert_serial == job.enterprise.serial:
@@ -2200,6 +2206,13 @@ class App:
                     report.kept.append(e.bundle_id)
             else:
                 others.append((e, install.ANOTHER_CERTIFICATE))
+        there = self.versions_there(job) if others and not job.cellular else {}
+        if there:
+            asked = {e.bundle_id for e, _ in others}
+            # The records of these alone: the other signers' apps are looked at with their own.
+            report.gone += [g.name for g in self.forget_missing(
+                set(there) | {e.bundle_id for e in install.installed()} - asked)]
+            others = [(e, why) for e, why in others if e.bundle_id in there]
         self.resign_all(job, others, report)
         if job.moved:
             report.notes.append(("Delete the old copy of %s." if len(job.moved) == 1 else
@@ -2284,10 +2297,9 @@ class App:
                 self.i["app_ids"] = None
         return gone
 
-    def resign(self, job, entry, later=False):
-        """The full refresh: signed and installed again from its stored IPA,
-        with its options; that IPA cleared, its version downloaded again
-        (same_version). `later`: signed only (sign_all)."""
+    def versions_there(self, job):
+        """The versions of the device's apps by identifier, read once a job;
+        none when it does not say."""
         if job.versions is None:
             try:
                 job.versions = {d["bundle_id"]: d["version"] for d in (
@@ -2295,7 +2307,13 @@ class App:
             except Exception as e:
                 log("apps: the versions on the device are unknown: %s" % e)
                 job.versions = {}
-        there = job.versions.get(entry.bundle_id)
+        return job.versions
+
+    def resign(self, job, entry, later=False):
+        """The full refresh: signed and installed again from its stored IPA,
+        with its options; that IPA cleared, its version downloaded again
+        (same_version). `later`: signed only (sign_all)."""
+        there = self.versions_there(job).get(entry.bundle_id)
         if there and entry.ipa_version and store.newer({"version": there}, entry.ipa_version):
             raise TaskError(UPDATED_ELSEWHERE)
         if not os.path.isfile(entry.ipa_path):

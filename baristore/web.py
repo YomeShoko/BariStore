@@ -21,7 +21,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import BRANCH, REPOSITORY, ashell, bridge as bridge_mod, icons, install, links, state, store, switch
-from .apple import anisette
+from .apple import anisette, gsa, portal
 from .device import session as session_mod
 from .log import line as log
 from .sign import bundle
@@ -987,4 +987,7 @@ def action(app, r, web):
     except Exception as e:
         if not isinstance(e, (TaskError, ValueError, RuntimeError, OSError, session_mod.Searching)):
             log("page: %s failed: %r" % (name, e))
-        return {"ok": False, "message": said(e)}
+        failed = {"ok": False, "message": said(e)}
+        if isinstance(e, (gsa.SessionEnded, portal.SessionEnded)):
+            failed["signin"] = True     # the page offers Sign in again with it
+        return failed

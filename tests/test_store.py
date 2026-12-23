@@ -1715,6 +1715,15 @@ class Refreshes(unittest.TestCase):
         self.app.resign = lambda job, e: signed.append(e.bundle_id)
         self.assertIn("(its certificate's profile was renewed)", self.run_task(lambda a: a.refresh_all())["step"])
         self.assertEqual(signed, ["b.TEAM", "c.TEAM"])
+        # One deleted on the device is forgotten, not installed again; another signer's record is not touched by it.
+        signed.clear()
+        saved_apps = app_mod.services.installed_apps
+        self.addCleanup(setattr, app_mod.services, "installed_apps", saved_apps)
+        app_mod.services.installed_apps = lambda session: [{"CFBundleIdentifier": "c.TEAM"}]
+        jobs["E1"].versions, report = None, app_mod.Report()
+        self.app.refresh_enterprise(jobs["E1"], [e for e in install.installed() if e.cert_serial == "E1"], report)
+        self.assertEqual((signed, report.gone), (["c.TEAM"], ["B"]))
+        self.assertEqual([e.bundle_id for e in install.installed()], ["a.TEAM", "c.TEAM"])
         self.assertEqual(texts.clauses("تم تجديد تطبيق واحد.", "مدة الصلاحية: يومان.", "ar"),
                          "تم تجديد تطبيق واحد، مدة الصلاحية: يومان.")
         self.assertEqual(texts.clauses("1個のAppを更新しました。", "有効期間は1日です。", "ja"), "1個のAppを更新しました、有効期間は1日です。")

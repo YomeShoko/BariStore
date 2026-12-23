@@ -59,7 +59,7 @@ VIEWS.proxy = (p) => {
   const set = S.settings.proxy, check = S.proxy_check, trying = proxyBusy(p), busy = trying ? "disabled" : "";
   const wrong = trying ? "" : p.error || check?.error;
   const error = wrong ? `<div class="notice bad">${esc(tr(wrong))}</div>` : "";
-  const about = foot(t("Sources, modules, downloads and Apple are reached through it. It is used only once it connects."));
+  const about = foot(t("Sources, modules, downloads and Apple are reached through it."));
   if (set) return pageHtml(t("Proxy"), `<div class="card ics"><div class="li">${sq("server", COLOURS.slate)}
       <div class="grow"><div class="ell"><bdi dir="ltr">${esc(set.server)}</bdi></div>
       <div class="muted small ell">${set.kind === "http" ? "HTTP" : "SOCKS5"}${set.user ? ` · <bdi>${esc(set.user)}</bdi>` : ""}</div></div>
@@ -305,18 +305,18 @@ async function openShortcuts() {
 // ---------------------------------------------------------------- certificates
 // The list Apple gave last shows at once (off Wi-Fi too, as long as it takes Apple to answer); Apple's answer replaces it.
 OPEN.certs = (p) => {
-  p.list = null; p.error = ""; p.at = 0;
+  p.list = null; p.error = ""; p.at = 0; p.fresh = p.signin = false;
   act("kept_certificates").then((r) => { if (r.ok && r.list && !p.fresh) { p.list = r.list; p.at = r.at; render(); } });
-  act("certificates").then((r) => { if (r.ok) Object.assign(p, { list: r.list, at: 0, fresh: true }); else p.error = r.message; render(); });
+  act("certificates").then((r) => { if (r.ok) Object.assign(p, { list: r.list, at: 0, fresh: true }); else { p.error = signInError(r); p.signin = !!r.signin; } render(); });
 };
 VIEWS.certs = (p) => {
   const rows = (p.list || []).map((c) => `<div class="li">${sq("cert", c.current ? COLOURS.purple : COLOURS.grey)}<div class="grow"><div class="ell" dir="auto">${esc(c.name)}</div>
       <div class="muted small">${c.expires ? esc(t("until {0}", dateText(c.expires, true))) : ""}${c.current ? `${c.expires ? " · " : ""}${t("BariStore signs with it")}` : ""}</div></div>
       <button class="get" data-serial="${esc(c.serial)}" data-name="${esc(c.name)}" onclick="revokeCert(this.dataset.serial, this.dataset.name)">${t("Revoke")}</button></div>`).join("");
   return pageHtml(t("Apple certificates"), `<p class="foot" style="padding-top:0">${t("Your Apple ID's development certificates. It has room for only a few: when an install says it is full, revoke one you no longer use here.")}</p>
-    <div class="card ics" style="margin-top:14px">${p.error && !p.list ? `<div class="empty">${esc(tr(p.error))}</div>` : !p.list ? `<div class="empty">${t("Loading…")}</div>`
+    <div class="card ics" style="margin-top:14px">${p.error && !p.list ? `<div class="empty">${esc(tr(p.error))}${p.signin ? `<br>${SIGN_IN_AGAIN()}` : ""}</div>` : !p.list ? `<div class="empty">${t("Loading…")}</div>`
       : rows || `<div class="empty">${t("None yet: BariStore makes one with the first install.")}</div>`}</div>
-    ${p.list && p.at ? foot(p.error ? `${esc(t("As Apple listed them on {0}.", dateText(p.at, true)))} ${esc(tr(p.error))}` : t("Asking Apple…")) : ""}
+    ${p.list && p.at ? foot(p.error ? `${esc(t("As Apple listed them on {0}.", dateText(p.at, true)))} ${esc(tr(p.error))}${p.signin ? ` ${SIGN_IN_AGAIN()}` : ""}` : t("Asking Apple…")) : ""}
     <div class="card ics" style="margin-top:22px">
       <button class="li tap act" onclick="act('export_certificate',{bscert:true})">${sq("share", COLOURS.blue)}<span class="grow t">${t("Export to BariStore on another device")}</span></button>
       <button class="li tap act" onclick="act('export_certificate')">${sq("share", COLOURS.indigo)}<span class="grow t">${t("Export BariStore's certificate")}</span></button>

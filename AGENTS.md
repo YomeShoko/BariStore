@@ -221,7 +221,7 @@ languages); `certs/`, `logo.svg`, `logo.png`, `icon.png`. `tests/` (Linux), `tes
   interfaces, tunnels and a DNS check (`netinfo.summary`, `doctor.dns`).
 - **The saved sign-in** (1.4.4): no password is kept; the session is the Xcode token, renewed with the anisette
   identity that signed in (another server gives its headers when its own does not answer). When Apple ends the
-  session, the task asks for the password on the page and runs once more.
+  session, or no server takes the identity (asked twice), the task asks for the password and runs once more.
 
 ### Sources, links, apps
 
@@ -335,7 +335,7 @@ Wi-Fi addresses and the subnet's broadcast, every second while Settings' Develop
 end and for leftovers at the next start. Pairing needs Wi-Fi and the loopback VPN. The first connection after
 pairing is tried three times (owner, 1.5.0: a device restored from another one said "paired, but" and then worked).
 
-## 1.6.4 (untested on device)
+## 1.6.4 (87 and 89 confirmed by their reporters, the rest untested on device)
 
 - **The TCP stack answers keepalives** (issues 87, 94): iOS closed the install's connection after 31 s without one.
   An install whose answer was lost is looked for on the device (`install.landed`: build, and a new folder) before
@@ -343,8 +343,8 @@ pairing is tried three times (owner, 1.5.0: a device restored from another one s
 - **Profiles are read from the device** (issue 89): another tool's refresh changes the date My Apps shows; an app
   another tool updated is not signed again from the older IPA.
 - **Proxy** (issue 98; Options › Proxy, `http.dial`): kept only once it connects (`http.try_proxy`).
-- **Loopback-free** (issue 97): RemotePairing (49152) resets the device's own addresses and lockdownd needs a record
-  a computer makes: no way found yet. Pairing files of iOS 26 (issues 59, 92) are later work.
+- **No loopback-free mode** (issue 97, owner, 2026-12-23): it needs an exploit, and BariStore uses none. Do not work on
+  it. Pairing files of iOS 26 (issues 59, 92) are later work.
 - What a module gives the page goes into its HTML as it is: `modules.validate` keeps quotes and tags out.
 - `hideWebView` takes every window back to its terminal; accepted (S20, M19). No fullscreen API (S7).
 
@@ -352,4 +352,3 @@ pairing is tried three times (owner, 1.5.0: a device restored from another one s
 
 - **1.5.0** (2026-12-16): written anew: BariStore's own view, swipes, the exit screen.
 - **1.4.0-1.4.3**: the page made anew; news; BariStore's own source. **1.3.x**: JIT with TXM; certificates.
-- **1.3.0** (2026-12-01): a-Shell became main.

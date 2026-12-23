@@ -719,7 +719,7 @@ def _sign(ipa, plan, packing, progress):
             if isinstance(tasks, list):
                 # An app names its tasks by a fixed text or by its identifier now: both are permitted.
                 info["BGTaskSchedulerPermittedIdentifiers"] = tasks + [
-                    s.new_id + t[len(b.id):] for t in tasks if isinstance(t, str) and (t + ".").startswith(b.id + ".")]
+                    t.replace(b.id, s.new_id, 1) for t in tasks if isinstance(t, str) and b.id in t]
             b.id = s.new_id
             changed = True
         if _follow_watch(b, info, {d: s.new_id for d, s in plan.bundles.items()}):

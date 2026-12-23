@@ -275,11 +275,11 @@ class Bundles(unittest.TestCase):
             self.assertEqual(sealed["files"]["Info.plist"], hashlib.sha1(z.read(ext + "/Info.plist")).digest())
 
     def test_background_tasks_keep_their_names(self):
-        tasks = ["com.a.refresh", "com.apple.sync", "com.a", "other"]
+        tasks = ["com.a.refresh", "com.a-sync", "my.com.a", "com.a", "other"]
         z = self.sign_files([("Payload/A.app/Info.plist", info("com.a", "A", {"BGTaskSchedulerPermittedIdentifiers": tasks}), 0o644),
                              ("Payload/A.app/A", macho(0x8000), 0o755)])
         self.assertEqual(plistlib.loads(z.read("Payload/A.app/Info.plist"))["BGTaskSchedulerPermittedIdentifiers"],
-                         tasks + ["com.a.T.refresh", "com.a.T"])
+                         tasks + ["com.a.T.refresh", "com.a.T-sync", "my.com.a.T", "com.a.T"])
 
     def test_files_that_only_look_like_code(self):
         """A Java class, an object file and a dSYM's are sealed as any other file; no file is left without a mode;

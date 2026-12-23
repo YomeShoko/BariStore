@@ -361,7 +361,7 @@ function advancedHtml(app, p) {
   const ext = extensionsToo(picked, p);
   const appIds = !S.setup.signed_in ? "" : `${lab("App ID")}${S.setup.enterprise.length
        ? `<div class="muted small" style="margin:-2px 4px 8px">${t("When the Apple ID signs.")}</div>` : ""}${choices.filter((c) => !c.reused).map((c) => (c.custom ? reuseRow : "") + choice(c)).join("")}
-       ${!ids || !ids.list ? `<div class="muted small" style="margin-top:8px">${appIdsError ? esc(tr(appIdsError)) : t("Loading your App IDs…")}</div>`
+       ${!ids || !ids.list ? `<div class="muted small" style="margin-top:8px">${appIdsError ? esc(tr(appIdsError)) + (appIdsSignIn ? ` ${SIGN_IN_AGAIN()}` : "") : t("Loading your App IDs…")}</div>`
          : reusable.length ? "" : `<div class="muted small" style="margin-top:8px">${t("No App ID of a deleted app is free to reuse.")}</div>`}
        ${ext && !ext.hidden ? `<div class="card" style="margin-top:8px">${toggleRow("opt:reuse_extensions", t("Extensions too"),
          `${t("Extensions take free App IDs under the chosen one instead of new ones.")} ${esc(ext.note)}`, o.reuse_extensions && ext.ok, !ext.ok)}</div>` : ""}`;
