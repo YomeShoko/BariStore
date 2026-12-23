@@ -274,6 +274,45 @@ class Bundles(unittest.TestCase):
             sealed = plistlib.loads(z.read(ext + "/_CodeSignature/CodeResources"))
             self.assertEqual(sealed["files"]["Info.plist"], hashlib.sha1(z.read(ext + "/Info.plist")).digest())
 
+    def test_a_watch_app_iOS_would_refuse(self):
+        """EeveeSpotify, 1.6.4: Remove extensions left the watch app, whose Siri extension iOS refuses beside an
+        app without one."""
+        app, watch = "Payload/A.app", "Payload/A.app/Watch/W.app"
+        siri = lambda *i: {"NSExtension": {"NSExtensionPointIdentifier": "com.apple.intents-service",
+                                           "NSExtensionAttributes": {"IntentsSupported": list(i)}}}
+        widget = {"NSExtension": {"NSExtensionPointIdentifier": "com.apple.widgetkit-extension"}}
+
+        def ipa(more):
+            files = []
+            for i, (d, extra) in enumerate(more.items()):
+                files += [(d + "/Info.plist", info("com.a.%d" % i, "X", extra), 0o644), (d + "/X", macho(0x8000), 0o755)]
+            d = scratch("watch")
+            self.addCleanup(helpers.rmtree, d)
+            make_ipa(os.path.join(d, "in.ipa"), files)
+            return bundle.Ipa(os.path.join(d, "in.ipa"))
+        dirs = lambda i: {b.dir for b in i.bundles()}
+        mine, theirs, clock = app + "/PlugIns/S.appex", watch + "/PlugIns/S.appex", watch + "/PlugIns/C.appex"
+        full = {app: {}, mine: siri("Play", "Add"), watch: {}, theirs: siri("Play"), clock: widget}
+        one = ipa(dict(full, **{app + "/com.apple.WatchPlaceholder/P.app": {}}))
+        self.assertEqual(bundle.extension_counts(list(one.files)), (5, 5))
+        self.assertEqual(one.drop_extensions(), 10)
+        self.assertEqual((dirs(one), set(one.files)), ({app}, {app + "/Info.plist", app + "/X"}))
+        self.assertEqual(one.drop_unmatched_watch_siri(), [])
+        # Kept, and iOS takes it as it is: a subset, by an extension or the app's own list, or no Siri at all.
+        for more in (full, {app: {"INIntentsSupported": ["Play"]}, watch: {}, theirs: siri("Play")},
+                     {app: {}, watch: {}, clock: widget}):
+            one = ipa(more)
+            self.assertEqual((one.drop_unmatched_watch_siri(), dirs(one)), ([], set(more)))
+        # The app's Siri extension gone, or without one of the intents: the watch app stays without its own.
+        for more in ({k: v for k, v in full.items() if k != mine}, dict(full, **{theirs: siri("Play", "Call")}),
+                     dict(full, **{mine: widget, theirs: siri()})):
+            one = ipa(more)
+            self.assertEqual((one.drop_unmatched_watch_siri(), dirs(one)), ([watch], set(more) - {theirs}))
+        one = ipa({app: {}, watch: {"INIntentsSupported": ["Play"], "WKWatchKitApp": True}})
+        self.assertEqual(one.drop_unmatched_watch_siri(), [watch])
+        kept = next(b for b in one.bundles() if b.dir == watch).info
+        self.assertEqual(("INIntentsSupported" in kept, kept["WKWatchKitApp"]), (False, True))
+
     def test_background_tasks_keep_their_names(self):
         tasks = ["com.a.refresh", "com.a-sync", "my.com.a", "com.a", "other"]
         z = self.sign_files([("Payload/A.app/Info.plist", info("com.a", "A", {"BGTaskSchedulerPermittedIdentifiers": tasks}), 0o644),
@@ -366,7 +405,7 @@ class Bundles(unittest.TestCase):
             ("Payload/A.app/Frameworks/F.framework/Info.plist", info("com.f", "F"), 0o644),
         ])
         p = bundle.peek(path)
-        self.assertEqual((p.name, p.id, p.version, p.extensions, p.removable), ("Ä", "com.a", "2.1", 2, 1))
+        self.assertEqual((p.name, p.id, p.version, p.extensions, p.removable), ("Ä", "com.a", "2.1", 2, 2))
         junk = os.path.join(d, "junk.ipa")
         with open(junk, "wb") as f:
             f.write(os.urandom(300000))

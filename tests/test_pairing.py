@@ -146,7 +146,9 @@ class Pairing(unittest.TestCase):
         self.responder.sock.close()
 
     def test_wifi_address_changed_while_announcing(self):
+        self.a._loop = lambda: None         # the loop rebinds between its sends: never beside them, as here
         self.assertTrue(self.a.start())
+        self.addCleanup(self.a._close)
         old = self.a.ann.port, self.a.identity.identifier
         self.a.info = {"wifi": {"addr": "127.0.0.2", "ifindex": 1}}
         self.a._rebind()

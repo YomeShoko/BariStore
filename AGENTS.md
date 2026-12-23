@@ -335,8 +335,9 @@ Wi-Fi addresses and the subnet's broadcast, every second while Settings' Develop
 end and for leftovers at the next start. Pairing needs Wi-Fi and the loopback VPN. The first connection after
 pairing is tried three times (owner, 1.5.0: a device restored from another one said "paired, but" and then worked).
 
-## 1.6.4 (87 and 89 confirmed by their reporters, the rest untested on device)
+## 1.6.4-1.6.5 (87 and 89 confirmed, the rest untested on device)
 
+- **Remove extensions takes the watch app too** (`bundle.REMOVABLE`): iOS refuses its Siri without the app's.
 - **The TCP stack answers keepalives** (issues 87, 94): iOS closed the install's connection after 31 s without one.
   An install whose answer was lost is looked for on the device (`install.landed`: build, and a new folder) before
   it is called failed; its IPA stays staged until then. RSD's heartbeat service closes at once: not used.
@@ -350,5 +351,4 @@ pairing is tried three times (owner, 1.5.0: a device restored from another one s
 
 ## History
 
-- **1.5.0** (2026-12-16): written anew: BariStore's own view, swipes, the exit screen.
-- **1.4.0-1.4.3**: the page made anew; news; BariStore's own source. **1.3.x**: JIT with TXM; certificates.
+- **1.5.0**: BariStore's own view, swipes, the exit screen. **1.4.x**: the page made anew. **1.3.x**: JIT.

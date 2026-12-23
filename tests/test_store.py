@@ -152,7 +152,7 @@ class Store(unittest.TestCase):
             at, size = found[-2], found[-1]
             names = store.directory_names(data[at:at + size])
             self.assertEqual(len(names), 6)
-            self.assertEqual(bundle.extension_counts(names), (2, 1))
+            self.assertEqual(bundle.extension_counts(names), (2, 2))
             if not comment:
                 self.assertIsNone(store.zip_directory(data[:-1]))
 

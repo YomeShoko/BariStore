@@ -367,7 +367,7 @@ function advancedHtml(app, p) {
          `${t("Extensions take free App IDs under the chosen one instead of new ones.")} ${esc(ext.note)}`, o.reuse_extensions && ext.ok, !ext.ok)}</div>` : ""}`;
   const shown = o.icon ? { name: app.name, icon_url: o.icon_url } : app;
   return `<div class="open">${lab(t("Options"))}<div class="card ics">
-      ${toggleRow("opt:remove_extensions", t("Remove extensions"), `${freeTeam() ? t("Uses fewer App IDs (a free Apple ID has 10).") + " " : ""}${t("Widgets and share sheets of this app stop working.")}`,
+      ${toggleRow("opt:remove_extensions", t("Remove extensions"), `${freeTeam() ? t("Uses fewer App IDs (a free Apple ID has 10).") + " " : ""}${t("Its widgets, share sheets and Apple Watch app stop working.")}`,
         o.remove_extensions, false, sq("puzzle", COLOURS.purple))}
       ${!S.setup.signed_in || info?.state === "ok" && !info.extensions ? "" : toggleRow("opt:main_profile", t("Use main profile"),
         t("Its extensions use the app's App ID and profile: one App ID for all. A few extensions may not work."),

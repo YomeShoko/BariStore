@@ -105,22 +105,32 @@ def _plist(data):
     return v if isinstance(v, dict) else None
 
 
+def _table(d, key):
+    return d[key] if isinstance(d.get(key), dict) else {}
+
+
 def names(path):
     with archive(path) as z:
         return z.namelist()
 
 
+# What Remove extensions takes out of an app: its extensions, and its watch
+# app with them. iOS refuses a watch app with a Siri extension beside an app
+# without one, and each of its bundles takes an App ID.
+REMOVABLE = ("PlugIns/", "Extensions/", "Watch/", "WatchKit/", "com.apple.WatchPlaceholder/")
+
+
 def extension_counts(file_names):
     """From an IPA's file names: how many bundles besides the app need an App
     ID of their own (extensions, a watch app), and how many of them Remove
-    extensions takes out (the app's PlugIns/ and Extensions/)."""
+    extensions takes out (REMOVABLE)."""
     dirs = sorted({n[:-len("/Info.plist")] for n in file_names if n.endswith("/Info.plist")
                    and n.startswith("Payload/") and bundle_kind(n[:-len("/Info.plist")].rsplit("/", 1)[-1])
                    in (APP, EXTENSION)})
     main = next((d for d in dirs if d.count("/") == 1), None)
     if main is None:
         return 0, 0
-    removable = sum(1 for d in dirs if d.startswith(main + "/PlugIns/") or d.startswith(main + "/Extensions/"))
+    removable = sum(1 for d in dirs if d.startswith(tuple(main + "/" + r for r in REMOVABLE)))
     return len(dirs) - 1, removable
 
 
@@ -405,9 +415,44 @@ class Ipa:
         return next(b for b in self.bundles() if b.kind == APP and b.depth() == 1)
 
     def drop_extensions(self):
-        """Removes app extensions (PlugIns/ and Extensions/) of the main app."""
+        """Removes the main app's extensions and watch app (REMOVABLE); how
+        many files."""
         app = self.main_app()
-        prefixes = (app.dir + "/PlugIns/", app.dir + "/Extensions/")
+        return self._drop(tuple(app.dir + "/" + r for r in REMOVABLE))
+
+    def drop_unmatched_watch_siri(self):
+        """Takes out of a watch app the Siri intents its app does not have too
+        (an IPA whose maker removed the app's own Siri extension): iOS refuses
+        the install else (IntentsAppexIntentsSupportedNotASubset; MIExecutableBundle's
+        validatePluginKitMetadataWithError). The folders of those changed."""
+        bundles, app = self.bundles(), self.main_app()
+
+        def siri(b):
+            """The bundle's Siri extensions, and its intents as iOS counts them (None: it has none)."""
+            found = [e for e in bundles if e.dir.startswith((b.dir + "/PlugIns/", b.dir + "/Extensions/")) and
+                     e.depth() == b.depth() + 2 and _table(e.info, "NSExtension").get(
+                         "NSExtensionPointIdentifier") == "com.apple.intents-service"]
+            lists = [_table(_table(e.info, "NSExtension"), "NSExtensionAttributes").get("IntentsSupported")
+                     for e in found]
+            own = b.info.get("INIntentsSupported")
+            if not found and not isinstance(own, list):
+                return found, None
+            return found, {i for l in lists + [own] if isinstance(l, list) for i in l if isinstance(i, str)}
+
+        has, changed = siri(app)[1], []
+        for watch in bundles:
+            if watch.kind != APP or not watch.dir.startswith(app.dir + "/Watch/"):
+                continue
+            extensions, wants = siri(watch)
+            if wants is None or has is not None and wants <= has:
+                continue
+            self._drop(tuple(e.dir + "/" for e in extensions))
+            if "INIntentsSupported" in watch.info:
+                self.write_info(watch.dir, {k: v for k, v in watch.info.items() if k != "INIntentsSupported"})
+            changed.append(watch.dir)
+        return changed
+
+    def _drop(self, prefixes):
         before = len(self.files)
         self.files = {p: e for p, e in self.files.items() if not p.startswith(prefixes)}
         self.order = [p for p in self.order if not p.startswith(prefixes)]
