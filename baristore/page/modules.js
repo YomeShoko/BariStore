@@ -103,8 +103,14 @@ async function browseModules(i) {
   const r=await moduleCall("catalog",{url});
   p.rows=r?.items||[]; render();
 }
-VIEWS.catalogue=p=>pageHtml(p.url?t("Module repositories"):t("Community Modules"),`<div class="card ics">${p.rows?.map((m,i)=>navRow(`reviewModule(cur().rows[${i}])`,sq("puzzle",COLOURS.indigo),esc(m.name),t("Add"))).join("")||`<div class="empty">${p.rows?t("No modules available."):t("Checking…")}</div>`}</div>
+VIEWS.catalogue=p=>pageHtml(p.url?t("Module repositories"):t("Community Modules"),`<div class="card ics">${p.rows?.map(catalogueRow).join("")||`<div class="empty">${p.rows?t("No modules available."):t("Checking…")}</div>`}</div>
   ${p.url?`<div class="btns"><button class="btn sec" onclick="forgetRepository()">${t("Remove")}</button></div>`:""}`);
+/** A module of a repository: one that is here already opens its settings, where its update is too. */
+function catalogueRow(m,i){
+  const here=moduleById(m.id);
+  return here?navRow(`push({kind:'module',id:'${m.id}'})`,moduleIcon(here.manifest),esc(m.name),t("Installed"))
+    :navRow(`reviewModule(cur().rows[${i}])`,sq("puzzle",COLOURS.indigo),esc(m.name),t("Add"));
+}
 function forgetRepository(){
   const value=cur().url;
   ask({title:t("Remove"),message:value,ok:t("Remove"),danger:true,run:async()=>{if(await moduleCall("forget",{value}))goBack();}});
