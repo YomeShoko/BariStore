@@ -100,10 +100,11 @@ guides, and on test only `dev/`. `.github/workflows/`: `release.yml`, `altsource
 - **Messages short and plain** (owner: "kısa ve öz olmalı. Lazımda logdan bakar zaten"): what happened and what to
   do; the log has the rest. A command's answer (`refresh`, `openjit`) is one plain line: a Shortcut shows it.
   The page and messages say "device", never "iPhone". What goes to the device is "Sending", never "Uploading".
-- **Languages** (owner, 2026-12-04): English, Spanish, Portuguese, French, Turkish, Russian, Arabic, Chinese
-  (Simplified, and Traditional `zh-Hant`, Taiwan's iOS words), Japanese, on the page and the website. The page's
+- **Languages** (owner, 2026-12-04): English, Spanish, Portuguese, French, Dutch (1.6.8, Rudi Timmermans),
+  Turkish, Russian, Arabic, Chinese (Simplified, and Traditional `zh-Hant`, Taiwan's iOS words), Japanese, on the
+  page and the website. The page's
   in `baristore/lang/<code>.json`, keyed by the English text: `t()`, `plural()` (each language's forms; a count
-  in Spanish, Portuguese, French, Russian and Arabic is always a set of forms) and `tr()` for what BariStore
+  in Spanish, Portuguese, French, Dutch, Russian and Arabic is always a set of forms) and `tr()` for what BariStore
   says (the whole text, else a key with {0}…, else sentence by sentence); `texts.py` the same for commands.
   **Every message the page or a command shows is in the chosen language, whole** (E14): an error is made of
   whole sentences that are keys (`store.why`: "It answered HTTP 404."), never a lower-case English cause after
@@ -330,13 +331,23 @@ Wi-Fi addresses and the subnet's broadcast, every second while Settings' Develop
 end and for leftovers at the next start. Pairing needs Wi-Fi and the loopback VPN. The first connection after
 pairing is tried three times (a device restored from another one needs it).
 
-## Modules (1.6.6, issue 102; untested on device)
+## Modules (1.6.6, issue 102; 1.6.8's memory and end untested on device)
 
 `docs/modules/`: the authors' guide, keep it true. One way each:
 
 - **What a module changes of an app** goes through `package.py`: the manifest's (`changes`) and its program's. A
   program with `runtime.access` works inside the task (`programs.py`), in a worker of the page with one door
   (`/api/program`); it has no network, path or key. Two modules at one file, key or option: refused (`Conflict`).
+- **No count is limited** (owner, 1.6.8: "24 uygulama limitini kaldır"): only sizes are, for what is held in memory
+  (`modules.LIMIT`, `PACK`, `PROGRAM`). A module may be a whole store: long lists are `batched`, an app it offers goes
+  to the page once.
+- **Memory is BariStore's to manage** (owner, 1.6.8), never the author's: the maximum a program declares is rewritten
+  to what the device has (`programs.room`: RAM/8, 256 to 768 MiB, 1 GiB on an iPad; iOS ends a page's process from
+  about 1.5 GB on), so `memory.grow` fails and iOS does not. However a run ends, its sandbox ends at once: the worker
+  is told so at its next request (410) and closes. WebKit's `Worker.terminate` does not stop a loop inside a program
+  (WebKit bug 328618, measured on WebKitGTK 2.52): one that asks nothing within `LET_GO` is ended with the page's
+  process (`Bridge.end_page`, WebKit's own `_killWebContentProcessAndResetState`; untested on device), and the page is
+  loaded again. A page iOS ended as a program worked ends the task (`Run.lost`), not started over and over.
 - **After a reload** the program starts anew; what was asked or done before is answered from the
   journal (`programs.ONCE`).
 - **`handles`** leaves out BariStore's own step (rename, icon, extensions). Identifiers, signing and `install.fits`

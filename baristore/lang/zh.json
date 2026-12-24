@@ -1106,6 +1106,8 @@
  "Open BariStore's page, then try again.": "请打开 BariStore 的页面，然后重试。",
  "{0} stopped.": "{0} 已停止。",
  "{0} stopped ({1}).": "{0} 已停止（{1}）。",
+ "This device may not have the memory it needs.": "此设备的内存可能不够。",
+ "This module needs more memory than this device has.": "此模块需要的内存超过了此设备的内存。",
  "These modules change the same option.": "这些模块更改了同一选项。",
  "These modules cannot run together.": "这些模块不能同时运行。",
  "Sent.": "已发送。",

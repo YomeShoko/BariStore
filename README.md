@@ -102,8 +102,8 @@ you like) and Open an app with JIT.
   Options › Modules. Browse [Community Modules](https://github.com/barismd/BariStore-Modules) or import a .bsm file.
   [Review module permissions and file transfers](docs/modules/README.md#before-you-install) before installing.
   Run `baristore --safe-mode` to pause all modules and keep their settings.
-- **In your language:** the store and the website speak English, Spanish, Portuguese, French, Turkish, Russian,
-  Arabic, Chinese (Simplified and Traditional) and Japanese.
+- **In your language:** the store and the website speak English, Spanish, Portuguese, French, Dutch, Turkish,
+  Russian, Arabic, Chinese (Simplified and Traditional) and Japanese.
 - **Help from the store:** report a problem or suggest something in Options › Help: it opens on GitHub, with the
   log if you want.
 

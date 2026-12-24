@@ -1211,6 +1211,8 @@
  "Open BariStore's page, then try again.": "Откройте страницу BariStore и повторите попытку.",
  "{0} stopped.": "Модуль {0} остановился.",
  "{0} stopped ({1}).": "Модуль {0} остановился ({1}).",
+ "This device may not have the memory it needs.": "Возможно, на этом устройстве недостаточно памяти.",
+ "This module needs more memory than this device has.": "Этому модулю нужно больше памяти, чем есть на этом устройстве.",
  "These modules change the same option.": "Эти модули меняют один и тот же параметр.",
  "These modules cannot run together.": "Эти модули не могут работать вместе.",
  "Sent.": "Отправлено.",

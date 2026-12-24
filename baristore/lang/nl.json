@@ -25,7 +25,7 @@
  "Automatic": "Automatisch",
  "Settings › Privacy & Security › Developer Mode": "Instellingen › Privacy en beveiliging › Ontwikkelaarsmodus",
  "Developer Mode off? Turn it on first: the device restarts. Then type <b>baristore</b> in {0} and tap Start pairing again.": "Staat de ontwikkelaarsmodus uit? Zet die eerst aan: het apparaat start opnieuw op. Typ daarna <b>baristore</b> in {0} en tik weer op Koppelen starten.",
- "At the bottom of that page, tap <b>Pair with BariStore</b> and enter your passcode.": "Tik onderaan die pagina op <b>Pair with BariStore</b> en voer je toegangscode in.",
+ "At the bottom of that page, tap <b>Pair with BariStore</b> and enter your passcode.": "Tik onderaan die pagina op <b>Koppel met BariStore</b> en voer je toegangscode in.",
  "Join <b>Wi-Fi</b> and connect a <b>loopback VPN</b>. BariStore continues by itself.": "Maak verbinding met <b>wifi</b> en met een <b>loopback-VPN</b>. BariStore gaat vanzelf verder.",
  "Checking…": "Controleren…",
  "Check again": "Opnieuw controleren",
@@ -71,10 +71,10 @@
  "Paired": "Gekoppeld",
  "Pairing code": "Koppelcode",
  "Wrong code": "Onjuiste code",
- "Tap Pair with BariStore again.": "Tik opnieuw op Pair with BariStore.",
+ "Tap Pair with BariStore again.": "Tik opnieuw op Koppel met BariStore.",
  "Settings › Privacy & Security": "Instellingen › Privacy en beveiliging",
  "Developer Mode": "Ontwikkelaarsmodus",
- "Tap Pair with BariStore": "Tik op Pair with BariStore",
+ "Tap Pair with BariStore": "Tik op Koppel met BariStore",
  "Done.": "Gereed.",
  "Working…": "Bezig…",
  "VIEW": "BEKIJK",
@@ -225,7 +225,7 @@
  "Refresh by itself": "Vanzelf vernieuwen",
  "Runs Refresh all every day. Make Refresh all first.": "Voert elke dag Alles vernieuwen uit. Maak eerst Alles vernieuwen.",
  "Automation › New Automation": "Automatisering › Nieuwe automatisering",
- "Time of Day, Daily (or When Charger Is Connected), Run Immediately.": "Tijd van de dag, Dagelijks (of Wanneer oplader is aangesloten), Voer direct uit.",
+ "Time of Day, Daily (or When Charger Is Connected), Run Immediately.": "Tijdstip, Elke dag (of Oplader: Is verbonden), Voer onmiddellijk uit.",
  "Run Shortcut: Refresh all": "Voer opdracht uit: Alles vernieuwen",
  "Open an app with JIT": "Een app openen met JIT",
  "Starts the app with JIT at once.": "Start de app meteen met JIT.",
@@ -292,7 +292,7 @@
  "Social": "Sociaal",
  "Lifestyle": "Lifestyle",
  "Other": "Overig",
- "Attach only": "Alleen koppelen",
+ "Attach only": "Alleen debugger koppelen",
  "its own icon": "het eigen symbool",
  "the new icon": "het nieuwe symbool",
  "Start again?": "Opnieuw beginnen?",
@@ -325,14 +325,38 @@
  "Keep it": "Behouden",
  "Write what happened first.": "Schrijf eerst wat er gebeurde.",
  "Write your request first.": "Schrijf eerst je verzoek.",
- "{0} app": "{0} app",
- "{0} source": "{0} bron",
- "{0} day": "{0} dag",
- "{0} hour": "{0} uur",
- "{0} day left": "Nog {0} dag",
- "{0} hour left": "Nog {0} uur",
- "{0} extension": "{0} extensie",
- "{0} free App ID under the chosen one": "{0} vrije App ID onder de gekozen ID",
+ "{0} app": {
+  "one": "{0} app",
+  "other": "{0} apps"
+ },
+ "{0} source": {
+  "one": "{0} bron",
+  "other": "{0} bronnen"
+ },
+ "{0} day": {
+  "one": "{0} dag",
+  "other": "{0} dagen"
+ },
+ "{0} hour": {
+  "one": "{0} uur",
+  "other": "{0} uur"
+ },
+ "{0} day left": {
+  "one": "Nog {0} dag",
+  "other": "Nog {0} dagen"
+ },
+ "{0} hour left": {
+  "one": "Nog {0} uur",
+  "other": "Nog {0} uur"
+ },
+ "{0} extension": {
+  "one": "{0} extensie",
+  "other": "{0} extensies"
+ },
+ "{0} free App ID under the chosen one": {
+  "one": "{0} vrije App ID onder de gekozen ID",
+  "other": "{0} vrije App ID's onder de gekozen ID"
+ },
  "Signing in": "Inloggen",
  "Installing {0}": "{0} installeren",
  "{0} to LiveContainer": "{0} naar LiveContainer",
@@ -354,7 +378,10 @@
  "Waiting for Settings": "Wachten op Instellingen",
  "Type the code in Settings (it shows in the Picture in Picture too)": "Typ de code in Instellingen (die staat ook in het beeld-in-beeld)",
  "Type the new code in Settings (it shows in the Picture in Picture too)": "Typ de nieuwe code in Instellingen (die staat ook in het beeld-in-beeld)",
- "Wrong code. Tap Pair with BariStore again: a new code comes ({0} tries left).": "Onjuiste code. Tik opnieuw op Pair with BariStore: er komt een nieuwe code (nog {0} pogingen).",
+ "Wrong code. Tap Pair with BariStore again: a new code comes ({0} tries left).": {
+  "one": "Onjuiste code. Tik opnieuw op Koppel met BariStore: er komt een nieuwe code (nog {0} poging).",
+  "other": "Onjuiste code. Tik opnieuw op Koppel met BariStore: er komt een nieuwe code (nog {0} pogingen)."
+ },
  "Checking the connection": "De verbinding controleren",
  "Signing in to Apple": "Inloggen bij Apple",
  "Signing in to Apple (attempt {0})": "Inloggen bij Apple (poging {0})",
@@ -385,7 +412,10 @@
  "Signing {0} of {1}": "Ondertekenen: {0} van {1}",
  "Packing the app": "De app inpakken",
  "Getting 1 new profile": "1 nieuw profiel ophalen",
- "Getting {0} new profiles": "{0} nieuwe profielen ophalen",
+ "Getting {0} new profiles": {
+  "one": "{0} nieuw profiel ophalen",
+  "other": "{0} nieuwe profielen ophalen"
+ },
  "Installing the new profiles": "De nieuwe profielen installeren",
  "Downloading the developer disk image": "De ontwikkelaarsschijfkopie downloaden",
  "Asking Apple to sign the disk image for this device": "Apple vragen de schijfkopie voor dit apparaat te ondertekenen",
@@ -418,7 +448,10 @@
  "Delete the old copies of {0}.": "Verwijder de oude kopieën van {0}.",
  "{0} is updated to {1}.": "{0} is bijgewerkt naar {1}.",
  "1 app updated.": "1 app bijgewerkt.",
- "{0} apps updated.": "{0} apps bijgewerkt.",
+ "{0} apps updated.": {
+  "one": "{0} app bijgewerkt.",
+  "other": "{0} apps bijgewerkt."
+ },
  "LiveContainer has {0} in its Sources now and shows its apps: tap {1} there to install it.": "LiveContainer heeft {0} nu bij Sources staan en toont de apps: tik daar op {1} om te installeren.",
  "LiveContainer downloads and installs {0}.": "LiveContainer downloadt en installeert {0}.",
  "LiveContainer received {0} and installs it now.": "LiveContainer heeft {0} ontvangen en installeert de app nu.",
@@ -426,11 +459,14 @@
  "Revoked.": "Ingetrokken.",
  "BariStore signs with this certificate now, as the device it came from does, so neither revokes the other's.": "BariStore ondertekent nu met dit certificaat, net als het apparaat waar het vandaan komt, zodat ze elkaars certificaat niet intrekken.",
  "Apps installed here with another certificate are signed again at their next refresh.": "Apps die hier met een ander certificaat zijn geïnstalleerd, worden bij de volgende vernieuwing opnieuw ondertekend.",
- "Deleted. Its App IDs stay reserved until they expire and can be reused.": "Verwijderd. De App ID's blijven gereserveerd tot ze verlopen en opnieuw kunnen worden gebruikt.",
+ "Deleted. Its App IDs stay reserved until they expire and can be reused.": "Verwijderd. De App ID's blijven gereserveerd tot ze verlopen, maar kunnen opnieuw worden gebruikt.",
  "The app has the pairing file now.": "De app heeft nu het koppelbestand.",
  "Saved in the Files app: {0} › BariStore › {1}.": "Bewaard in de app Bestanden: {0} › BariStore › {1}.",
  "{0} signs your apps until {1}.": "{0} ondertekent je apps tot {1}.",
- "Freed {0} MB.": "{0} MB vrijgemaakt.",
+ "Freed {0} MB.": {
+  "one": "{0} MB vrijgemaakt.",
+  "other": "{0} MB vrijgemaakt."
+ },
  "BariStore {0} is the newest build.": "BariStore {0} is de nieuwste versie.",
  "Updated to {0}. BariStore starts again; this page reloads by itself.": "Bijgewerkt naar {0}. BariStore start opnieuw; deze pagina wordt vanzelf herladen.",
  "Saved: {0} gets it with its next update.": "Bewaard: {0} krijgt het bij de volgende update.",
@@ -486,7 +522,10 @@
  "Pair this device first.": "Koppel eerst dit apparaat.",
  "BariStore is busy with another task: try again once it ends.": "BariStore is bezig met een andere taak: probeer het opnieuw als die klaar is.",
  "BariStore stopped before this was done.": "BariStore is gestopt voordat dit klaar was.",
- "iOS stopped a-Shell for {0} s meanwhile.": "iOS heeft a-Shell intussen {0} s stilgezet.",
+ "iOS stopped a-Shell for {0} s meanwhile.": {
+  "one": "iOS heeft a-Shell intussen {0} s stilgezet.",
+  "other": "iOS heeft a-Shell intussen {0} s stilgezet."
+ },
  "Keep a-Shell open until BariStore is done.": "Houd a-Shell open tot BariStore klaar is.",
  "Not on Wi-Fi. Join Wi-Fi and try again.": "Niet op wifi. Maak verbinding met wifi en probeer het opnieuw.",
  "The loopback VPN is not connected. Connect it and try again.": "De loopback-VPN is niet verbonden. Verbind die en probeer het opnieuw.",
@@ -530,12 +569,18 @@
  "That App ID is too long.": "Die App ID is te lang.",
  "Install LiveContainer first: its copies share its apps.": "Installeer eerst LiveContainer: de kopieën delen de apps ervan.",
  "Not enough App IDs": "Niet genoeg App ID's",
- "This app needs {0} new App IDs; {1} of {2} are left. Reuse one of an app not on this device:": "Deze app heeft {0} nieuwe App ID's nodig; er zijn er nog {1} van {2}. Hergebruik er een van een app die niet op dit apparaat staat:",
+ "This app needs {0} new App IDs; {1} of {2} are left. Reuse one of an app not on this device:": {
+  "one": "Deze app heeft {0} nieuwe App ID nodig; er zijn er nog {1} van {2}. Hergebruik er een van een app die niet op dit apparaat staat:",
+  "other": "Deze app heeft {0} nieuwe App ID's nodig; er zijn er nog {1} van {2}. Hergebruik er een van een app die niet op dit apparaat staat:"
+ },
  "Not enough App IDs: this app needs {0}, {1} of {2} are left.": "Niet genoeg App ID's: deze app heeft er {0} nodig, er zijn er nog {1} van {2}.",
  "The next one frees up on {0}.": "De volgende komt vrij op {0}.",
  "No room for a certificate": "Geen plaats voor een certificaat",
  "No room for another certificate. BariStore's is another device's: revoking it stops that device's apps. To share it, export it there (Certificates › Export) and import it here.": "Geen plaats voor nog een certificaat. Dat van BariStore is van een ander apparaat: als je het intrekt, werken de apps van dat apparaat niet meer. Om het te delen exporteer je het daar (Certificaten › Exporteer) en importeer je het hier.",
- "Your Apple ID has {0} certificates, the most Apple allows. Revoke one? Its apps stop opening until installed again.": "Je Apple ID heeft {0} certificaten, het maximum dat Apple toestaat. Een intrekken? De bijbehorende apps openen niet meer tot ze opnieuw zijn geïnstalleerd.",
+ "Your Apple ID has {0} certificates, the most Apple allows. Revoke one? Its apps stop opening until installed again.": {
+  "one": "Je Apple ID heeft {0} certificaat, het maximum dat Apple toestaat. Intrekken? De bijbehorende apps openen niet meer tot ze opnieuw zijn geïnstalleerd.",
+  "other": "Je Apple ID heeft {0} certificaten, het maximum dat Apple toestaat. Een intrekken? De bijbehorende apps openen niet meer tot ze opnieuw zijn geïnstalleerd."
+ },
  "Import that device's certificate instead": "Importeer liever het certificaat van dat apparaat",
  "Revoke {0} ({1})": "{0} intrekken ({1})",
  "Revoke {0}, until {1} ({2})": "{0} intrekken, geldig tot {1} ({2})",
@@ -609,7 +654,10 @@
  "Its extensions use the app's App ID and profile: one App ID for all. A few extensions may not work.": "De extensies gebruiken de App ID en het profiel van de app: één App ID voor alles. Sommige extensies werken mogelijk niet.",
  "Kept, on the main profile": "Behouden, op het hoofdprofiel",
  "Reuse an App ID": "Een App ID hergebruiken",
- "{0} free App ID": "{0} vrije App ID",
+ "{0} free App ID": {
+  "one": "{0} vrije App ID",
+  "other": "{0} vrije App ID's"
+ },
  "App IDs of apps not on this device. The app takes the one you tap.": "App ID's van apps die niet op dit apparaat staan. De app neemt degene waarop je tikt.",
  "Use main profile needs only one.": "Met het hoofdprofiel is er maar één nodig.",
  "Main profile refused": "Hoofdprofiel geweigerd",
@@ -637,7 +685,7 @@
  "None": "Geen",
  "Not connected": "Niet verbonden",
  "Not now": "Niet nu",
- "Pair with BariStore": "Pair with BariStore",
+ "Pair with BariStore": "Koppel met BariStore",
  "Privacy & Security": "Privacy en beveiliging",
  "Remove source": "Bron verwijderen",
  "Remove the certificate?": "Het certificaat verwijderen?",
@@ -667,8 +715,14 @@
  "more": "meer",
  "{0} of 3 apps": "{0} van 3 apps",
  "{0} of {1} App IDs left": "Nog {0} van {1} App ID's",
- "{0} story": "{0} bericht",
- "{0} update available": "{0} update beschikbaar",
+ "{0} story": {
+  "one": "{0} bericht",
+  "other": "{0} berichten"
+ },
+ "{0} update available": {
+  "one": "{0} update beschikbaar",
+  "other": "{0} updates beschikbaar"
+ },
  "That certificate is no longer in BariStore.": "Dat certificaat staat niet meer in BariStore.",
  "Off Wi-Fi the device did not accept the connection. Join Wi-Fi and try again.": "Zonder wifi accepteerde het apparaat de verbinding niet. Maak verbinding met wifi en probeer het opnieuw.",
  "Couldn't pair": "Koppelen mislukt",
@@ -770,10 +824,16 @@
  "{0} is ready. Its password:": "{0} is klaar. Het wachtwoord:",
  "Export BariStore's certificate": "Het certificaat van BariStore exporteren",
  "1 app refreshed.": "1 app vernieuwd.",
- "{0} apps refreshed.": "{0} apps vernieuwd.",
+ "{0} apps refreshed.": {
+  "one": "{0} app vernieuwd.",
+  "other": "{0} apps vernieuwd."
+ },
  "Valid for less than a day.": "Minder dan een dag geldig.",
  "Valid for 1 day.": "1 dag geldig.",
- "Valid for {0} days.": "{0} dagen geldig.",
+ "Valid for {0} days.": {
+  "one": "{0} dag geldig.",
+  "other": "{0} dagen geldig."
+ },
  "Signed again: {0}.": "Opnieuw ondertekend: {0}.",
  "Not refreshed: {0}.": "Niet vernieuwd: {0}.",
  "it was signed with another certificate": "de app was met een ander certificaat ondertekend",
@@ -892,7 +952,10 @@
  "The icon you chose cannot be used: choose another.": "Het gekozen symbool kan niet worden gebruikt: kies een ander.",
  "The device does not offer {0}: is Developer Mode on?": "Het apparaat biedt {0} niet aan: staat de ontwikkelaarsmodus aan?",
  "1 app with a certificate needs no refresh.": "1 app met een certificaat hoeft niet te worden vernieuwd.",
- "{0} apps with a certificate need no refresh.": "{0} apps met een certificaat hoeven niet te worden vernieuwd.",
+ "{0} apps with a certificate need no refresh.": {
+  "one": "{0} app met een certificaat hoeft niet te worden vernieuwd.",
+  "other": "{0} apps met een certificaat hoeven niet te worden vernieuwd."
+ },
  "This device no longer accepts BariStore's pairing. Pair it again in Options › Pairing.": "Dit apparaat accepteert de koppeling met BariStore niet meer. Koppel het opnieuw via Opties › Koppeling.",
  "Which app?": "Welke app?",
  "More than one app has this identifier.": "Meer dan één app heeft deze ID.",
@@ -945,7 +1008,7 @@
  "Screenshots": "Schermafbeeldingen",
  "Source addresses stay. Apps and news reload online.": "Bronadressen blijven behouden. Apps en nieuws worden online opnieuw geladen.",
  "Start pairing to reveal it. The floating window shows the code.": "Start het koppelen om de code te zien. Het zwevende venster toont de code.",
- "Could not reset all data.": "Kon niet alle gegevens herstellen.",
+ "Could not reset all data.": "Kon niet alle gegevens wissen.",
  "Try again.": "Probeer het opnieuw.",
  "Could not clear offline sources.": "Kon de offline bronnen niet wissen.",
  "Could not save sources.": "Kon de bronnen niet bewaren.",
@@ -1106,6 +1169,8 @@
  "Open BariStore's page, then try again.": "Open de pagina van BariStore en probeer het opnieuw.",
  "{0} stopped.": "{0} is gestopt.",
  "{0} stopped ({1}).": "{0} is gestopt ({1}).",
+ "This device may not have the memory it needs.": "Mogelijk heeft dit apparaat niet genoeg geheugen.",
+ "This module needs more memory than this device has.": "Deze module heeft meer geheugen nodig dan dit apparaat heeft.",
  "These modules change the same option.": "Deze modules wijzigen dezelfde optie.",
  "These modules cannot run together.": "Deze modules kunnen niet samen worden uitgevoerd.",
  "Sent.": "Verstuurd.",

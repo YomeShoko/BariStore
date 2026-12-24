@@ -1106,6 +1106,8 @@
  "Open BariStore's page, then try again.": "BariStoreのページを開いてから、もう一度お試しください。",
  "{0} stopped.": "{0}が停止しました。",
  "{0} stopped ({1}).": "{0}が停止しました（{1}）。",
+ "This device may not have the memory it needs.": "このデバイスには必要なメモリがない可能性があります。",
+ "This module needs more memory than this device has.": "このモジュールには、このデバイスのメモリでは足りません。",
  "These modules change the same option.": "これらのモジュールは同じオプションを変更します。",
  "These modules cannot run together.": "これらのモジュールは同時に実行できません。",
  "Sent.": "送信しました。",

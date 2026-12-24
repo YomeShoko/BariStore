@@ -1169,6 +1169,8 @@
  "Open BariStore's page, then try again.": "BariStore'un sayfasını açıp tekrar deneyin.",
  "{0} stopped.": "{0} durdu.",
  "{0} stopped ({1}).": "{0} durdu ({1}).",
+ "This device may not have the memory it needs.": "Bu cihazda gereken bellek olmayabilir.",
+ "This module needs more memory than this device has.": "Bu modül, bu cihazda olandan daha fazla bellek gerektiriyor.",
  "These modules change the same option.": "Bu modüller aynı seçeneği değiştiriyor.",
  "These modules cannot run together.": "Bu modüller birlikte çalışamaz.",
  "Sent.": "Gönderildi.",

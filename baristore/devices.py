@@ -432,7 +432,7 @@ def remove(app, d, bundle_id):
 def asked_by(app, mid):
     """What the program of the module `mid` may ask about its own devices. What installs or deletes is asked of the
     user first; refreshing is what they are there for."""
-    from . import modules, programs
+    from . import modules
     refused = []
 
     def sure(d, text, name):
@@ -478,7 +478,7 @@ def asked_by(app, mid):
 
     def device_install(r, _):
         d = find(mid, r.get("device"))
-        url = modules.address(programs.text(r.get("ipa"), 2048))
+        url = modules.address(r.get("ipa"))
         sure(d, "Install this app?", url)
         path = app.fetch({"url": url, "version": "", "date": str(time.time()), "sha256": "", "source": "", "source_url": "",
                           "public": True, "channel": "", "size": 0, "min_os": "", "notes": "", "warning": ""})
