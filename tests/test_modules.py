@@ -269,6 +269,61 @@ class Modules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 b.patch_options({}, changes)
 
+    def test_a_vpns_own_addresses(self):
+        h = sys.modules["baristore.http"]
+        asked = []
+
+        class Answer:
+            ok, status = True, 200
+
+            def __init__(self, data):
+                self.data = data
+
+            def json(self):
+                if isinstance(self.data, Exception):
+                    raise self.data
+                return self.data
+
+        def look(local, *answers):
+            asked.clear()
+            h._asked.clear()
+            answers = iter(answers)
+
+            def get(client, url, **kw):
+                asked.append(url)
+                return Answer(next(answers))
+            with patch.object(h.socket, "getaddrinfo", return_value=[(0, 0, 0, 0, (local, 443))]), \
+                 patch.object(h.Client, "get", get):
+                found = b.on_the_internet("example.org")
+                self.assertEqual(b.on_the_internet("example.org"), found)       # not asked for again
+                return found
+
+        def dns(kind, *found):
+            return {"Answer": [{"type": 5, "data": "cdn.example.org."}] + [{"type": kind, "data": a} for a in found]}
+        self.assertEqual(look("8.8.8.8"), "8.8.8.8")
+        self.assertEqual(asked, [])                     # an honest DNS is enough
+        self.assertEqual(look("172.19.0.7", dns(1, "185.199.108.133")), "185.199.108.133")
+        self.assertEqual(asked, ["https://1.1.1.1/dns-query?name=example.org&type=A"])
+        self.assertEqual(look("198.18.0.7", {}, dns(28, "2606:50c0:8000::154")), "2606:50c0:8000::154")
+        self.assertEqual(look("172.19.0.7", h.HttpError("no"), dns(1, "185.199.108.133")), "185.199.108.133")
+        self.assertTrue(asked[1].startswith("https://8.8.8.8/"))
+        for answers in ([dns(1, "192.168.1.1")], [dns(1, "185.199.108.133", "10.0.0.1")], [dns(1, "nonsense")],
+                        [{}, {}], [[], []], [h.HttpError("no")] * 2):
+            with self.assertRaises(ValueError):         # one of the Wi-Fi stays refused
+                look("172.19.0.7", *answers)
+
+    def test_a_repository_names_the_file_it_lists(self):
+        data = package()
+        for sha, right in ((b.digest(data), True), ("0" * 64, False)):
+            listing = {"schema": 1, "modules": [{"id": MID, "name": "Notes", "url": "https://example.org/a.bsm", "sha256": sha}]}
+            with patch.object(b, "download", lambda url, *a: data if url.endswith(".bsm") else json.dumps(listing).encode()):
+                row = self.m.request(None, {"op": "catalog"})["items"][0]
+                if right:
+                    self.assertEqual(self.m.request(None, {"op": "preview", **row})["preview"]["hash"], sha)
+                else:
+                    with self.assertRaisesRegex(ValueError, "The file changed."):
+                        self.m.request(None, {"op": "preview", **row})
+
     def test_provider_session_and_alternate_build(self):
         data = package()
         item = dict(name="Puzzle", ipa="https://example.org/demo", account=True, sha256="0"*64, bundleID=OTHER,

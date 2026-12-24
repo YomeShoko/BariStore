@@ -906,12 +906,13 @@ def model():
 
 
 def catalogue(url):
+    """The modules a repository lists, each as the page asks for its `preview`: `hash`, what its package has to be."""
     data = json.loads(download(url))
     require(data.get("schema") == 1 and isinstance(data.get("modules"), list))
     result = []
     for x in data["modules"]:
         require(re.fullmatch("[0-9a-f]{64}", x["sha256"]))
-        result.append(dict(id=check_id(x["id"]), name=label(x["name"]), url=address(x["url"]), sha256=x["sha256"]))
+        result.append(dict(id=check_id(x["id"]), name=label(x["name"]), url=address(x["url"]), hash=x["sha256"]))
     return result
 
 

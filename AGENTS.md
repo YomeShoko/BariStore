@@ -363,6 +363,12 @@ pairing is tried three times (a device restored from another one needs it).
   says "its identity"). An Apple TV takes a new pairing only after it refused
   pair-verify on the same connection (1.6.7; 1.6.6 left that out and none paired). No polling. Their names and UDIDs
   stay out of the log.
+- **A module's server is looked up twice at most** (1.6.9, untested on device): Clash Mi's DNS answers with its own
+  addresses (fake-ip, 172.19.x.x, on by default over the profile's `dns`), which `http.public_address` took for the
+  Wi-Fi's and refused. The real one is then asked over HTTPS (`http.DNS_SERVERS`), must be public too, and is kept for
+  five minutes.
+- **A repository's module that is here** says Installed and opens its settings; one added from there has to be
+  the file whose SHA-256 the repository lists (1.6.9).
 - A row's words wrap before they are cut (owner, 2026-12-23): check long names at 320 px.
 
 ## 1.6.4-1.6.5 (87 and 89 confirmed, the rest untested on device)
