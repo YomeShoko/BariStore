@@ -367,7 +367,8 @@ pairing is tried three times (a device restored from another one needs it).
   addresses (fake-ip, 172.19.x.x, on by default over the profile's `dns`), which `http.public_address` took for the
   Wi-Fi's and refused. The real one is then asked over HTTPS (`http.DNS_SERVERS`), must be public too, and is kept for
   five minutes.
-- **A repository's module that is here** says Installed and opens its settings (1.6.9).
+- **A repository's module that is here** says Installed and opens its settings; one added from there has to be
+  the file whose SHA-256 the repository lists (1.6.9).
 - A row's words wrap before they are cut (owner, 2026-12-23): check long names at 320 px.
 
 ## 1.6.4-1.6.5 (87 and 89 confirmed, the rest untested on device)

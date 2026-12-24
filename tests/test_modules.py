@@ -312,6 +312,18 @@ class Modules(unittest.TestCase):
             with self.assertRaises(ValueError):         # one of the Wi-Fi stays refused
                 look("172.19.0.7", *answers)
 
+    def test_a_repository_names_the_file_it_lists(self):
+        data = package()
+        for sha, right in ((b.digest(data), True), ("0" * 64, False)):
+            listing = {"schema": 1, "modules": [{"id": MID, "name": "Notes", "url": "https://example.org/a.bsm", "sha256": sha}]}
+            with patch.object(b, "download", lambda url, *a: data if url.endswith(".bsm") else json.dumps(listing).encode()):
+                row = self.m.request(None, {"op": "catalog"})["items"][0]
+                if right:
+                    self.assertEqual(self.m.request(None, {"op": "preview", **row})["preview"]["hash"], sha)
+                else:
+                    with self.assertRaisesRegex(ValueError, "The file changed."):
+                        self.m.request(None, {"op": "preview", **row})
+
     def test_provider_session_and_alternate_build(self):
         data = package()
         item = dict(name="Puzzle", ipa="https://example.org/demo", account=True, sha256="0"*64, bundleID=OTHER,
