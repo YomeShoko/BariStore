@@ -7,6 +7,7 @@ let rev = "", failures = 0, polling = false, boot = null;
 try { boot = sessionStorage.getItem("boot"); } catch (e) {}
 function dropKept() {
   closed = true;      // nothing is kept again, and the page going away tells BariStore nothing
+  endProgram();
   try { for (const k of ["nav", "last", "boot"]) sessionStorage.removeItem(k); } catch (e) {}
 }
 async function poll() {
@@ -48,6 +49,7 @@ async function poll() {
     // Starting again into a new build (after an update), making its listener again (after iOS took it), or gone.
     failures++;
     if (failures >= 2 && !closed) stopped(true);
+    if (failures > 15) endProgram();        // no one is there to answer it
   } finally { polling = false; pipFollow(); }
 }
 const OVER = new Set(["task", "question", "pairing_code", "pairing_waiting", "program", "rev"]);
@@ -157,6 +159,10 @@ function readLast() {
   if (!last || !last.C) await fresh;
   // What was kept may be of another run: BariStore's first answer says so (a moment's wait; else it is drawn).
   else if (boot) await Promise.race([asked, new Promise((ok) => setTimeout(ok, 300))]);
+  // A module's page is drawn from the modules, which are not kept (its scroll would be lost on an empty one).
+  const ofModules = ["module", "modnews", "modulesource", "modfolder", "moddevice"];
+  if (last && stacks[tab].some((p) => ofModules.includes(p.kind) || p.kind === "app" && String(p.key).startsWith("module:")))
+    await Promise.race([asked, new Promise((ok) => setTimeout(ok, 3000))]);
   if (closed) return;
   await makeEntries();
   reopenPages();
@@ -192,7 +198,7 @@ function readLast() {
     refreshTimes();
     act("front");
   });
-  addEventListener("pagehide", () => { saveNav(); keepLast(); hidden(true); });
+  addEventListener("pagehide", () => { endProgram(); saveNav(); keepLast(); hidden(true); });
   // Setup's first step moves on by itself once the loopback VPN answers.
   setInterval(() => {
     if (S && needsSetup() && !S.setup.paired && S.setup.vpn !== true && !S.task) check();

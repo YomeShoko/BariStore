@@ -1213,6 +1213,8 @@
  "Open BariStore's page, then try again.": "افتح صفحة BariStore، ثم حاول مرة أخرى.",
  "{0} stopped.": "توقفت {0}.",
  "{0} stopped ({1}).": "توقفت {0} ({1}).",
+ "This device may not have the memory it needs.": "قد لا تتوفر في هذا الجهاز الذاكرة التي تحتاج إليها.",
+ "This module needs more memory than this device has.": "تحتاج هذه الوحدة إلى ذاكرة أكبر مما في هذا الجهاز.",
  "These modules change the same option.": "تغيّر هذه الوحدات الخيار نفسه.",
  "These modules cannot run together.": "لا يمكن تشغيل هذه الوحدات معًا.",
  "Sent.": "تم الإرسال.",

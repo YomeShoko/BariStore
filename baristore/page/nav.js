@@ -582,7 +582,7 @@ const KEPT = { app: ["key", "v", "offer"], category: ["cat", "filter"], search: 
   updates: [], appids: [], news: [], story: ["id", "src"], newssources: [],
   installed: ["id"], account: [], pairing: [], install: [], appearance: [], language: [], shortcuts: [], help: [], storage: [],
   about: [], certs: [], anisette: [], proxy: [], log: [], home: [], lcapps: [], lcapp: ["id"], scripts: [], loopback: [], donate: [],
-  modules: [], module: ["id"], modfolder: ["id"], moddevice: ["module", "id"] };
+  modules: [], module: ["id"], modfolder: ["id"], modnews: ["id"], modulesource: ["id"], moddevice: ["module", "id"] };
 function saveNav() {
   if (closed) return;
   const keep = (s) => s.filter((p) => p.kind in KEPT).map((p) => ({
@@ -662,7 +662,7 @@ function pageTitle(p) {
 }
 const TITLES = {
   modules: () => t("Modules"), module: () => t("Module settings"), repositories: () => t("Module repositories"),
-  catalogue: p => p.url?t("Module repositories"):t("Community Modules"), modulesource: () => t("Module sources"),
+  catalogue: p => p.url?t("Module repositories"):t("Community Modules"), modulesource: () => t("Module sources"), modnews: () => t("News"),
   search: () => t("Search"), sources: () => t("Sources"), srcimport: () => t("Import sources"), updates: () => t("Updates"), appids: () => t("App IDs"), local: () => t("Add IPA"), addipa: () => t("Add IPA"), news: () => t("News"),
   account: () => t("Apple ID"), pairing: () => t("Pairing"), install: () => t("Install options"), appearance: () => t("Appearance"),
   language: () => t("Language"), shortcuts: () => t("Shortcuts"), help: () => t("Help"), storage: () => t("Storage"), about: () => t("About"),

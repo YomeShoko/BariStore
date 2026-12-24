@@ -63,7 +63,7 @@ select {appearance:auto}
 <script>
 "use strict";
 const LANGUAGES = [["en", "English"], ["es", "Español"], ["pt", "Português (Brasil)"], ["fr", "Français"],
-  ["tr", "Türkçe"], ["ru", "Русский"], ["ar", "العربية"], ["zh", "简体中文"], ["zh-Hant", "繁體中文"], ["ja", "日本語"]];
+  ["nl", "Nederlands"], ["tr", "Türkçe"], ["ru", "Русский"], ["ar", "العربية"], ["zh", "简体中文"], ["zh-Hant", "繁體中文"], ["ja", "日本語"]];
 function languageOf(list) {
   for (const tag of list) {
     const low = String(tag).toLowerCase().replace(/_/g, "-");
@@ -94,6 +94,26 @@ const strings={
     "Copied",
     "Check the fields and link length.",
     "The password is entered in BariStore. Only share this link with the certificate owner."
+  ],
+  "nl": [
+    "Voeg toe aan BariStore",
+    "Bestemming",
+    "Kies een bestemming",
+    "Voeg een bron toe",
+    "Bekijk een app",
+    "Voeg een bron toe en bekijk de app",
+    "Open een IPA-link",
+    "Importeer een certificaat van het web",
+    "Directe link",
+    "Kopieer",
+    "Open",
+    "Handleiding voor het URL-schema",
+    "Base64url is optioneel. Gebruik de generator voor adressen met queryparameters.",
+    "ashell:// opent de app die er is. Als beide zijn geïnstalleerd, kan iOS de andere openen. ashellmini:// opent alleen a-Shell mini en ashellplus:// alleen a-Shell.",
+    "Bronadres · HTTPS",
+    "Gekopieerd",
+    "Controleer de velden en de lengte van de link.",
+    "Het wachtwoord voer je in BariStore in. Deel deze link alleen met de eigenaar van het certificaat."
   ],
   "tr": [
     "BariStore’a ekle",
@@ -349,7 +369,7 @@ function language(code){
   document.documentElement.dir=code==="ar"?"rtl":"ltr";
   el("lang").value=code;
   const names={en:["Add module","Actions"],tr:["Modül ekle","İşlemler"],es:["Añadir módulo","Acciones"],
-    fr:["Ajouter un module","Actions"],pt:["Adicionar módulo","Ações"],ru:["Добавить модуль","Действия"],
+    fr:["Ajouter un module","Actions"],nl:["Module toevoegen","Acties"],pt:["Adicionar módulo","Ações"],ru:["Добавить модуль","Действия"],
     ar:["إضافة وحدة","الإجراءات"],ja:["モジュールを追加","操作"],zh:["添加模块","操作"],"zh-Hant":["加入模組","動作"]};
   const pair=names[code]||names.en;
   document.querySelector('option[value="module"]').textContent=pair[0];

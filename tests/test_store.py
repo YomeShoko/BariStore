@@ -21,6 +21,7 @@ import time
 import unittest
 import urllib.parse
 import zipfile
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -1241,6 +1242,18 @@ class Http(unittest.TestCase):
 
     def test_an_answer_cut_short_is_no_answer(self):
         import gzip
+        # No more of an answer than asked for is unpacked, however small it was sent.
+        bomb = gzip.compress(bytes(50 << 20))
+        r = http.Response.__new__(http.Response)
+        r.raw = type("Raw", (), {"read1": lambda s, n, d=io.BytesIO(bomb): d.read(n), "length": 0, "will_close": True,
+                                 "close": lambda s: None})()
+        r._conn, r._release, r._done, r._inflating = None, None, False, False
+        r._inflate = zlib.decompressobj(47)
+        self.assertLessEqual(len(r.read(3 << 20)), 4 << 20)
+        whole = 0
+        while piece := r.chunk():
+            whole += len(piece)
+        self.assertEqual(whole, 47 << 20)
         packed = gzip.compress(b"x" * 1000)
         cut = (b"HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nhalf",
                b"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\n\r\n" + packed[:-9])

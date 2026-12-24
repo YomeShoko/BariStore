@@ -161,6 +161,11 @@ class Response:
         """The next piece of the body as the server meant it (b"" at its
         end)."""
         while not self._done:
+            if self._inflate is not None and self._inflate.unconsumed_tail:
+                data = self._inflate.decompress(self._inflate.unconsumed_tail, size)
+                if data:
+                    return data
+                continue
             try:
                 data = self.raw.read1(size) if hasattr(self.raw, "read1") else self.raw.read(size)
             except Exception as e:
@@ -177,19 +182,23 @@ class Response:
                 return tail
             if self._inflate is not None:
                 self._inflating = True
-                data = self._inflate.decompress(data)
+                data = self._inflate.decompress(data, size)
                 if not data:
                     continue
             return data
         return b""
 
-    def read(self):
-        parts = []
-        while True:
+    def read(self, most=None):
+        """The whole body; with `most`, no more of it than reaches that."""
+        parts, size = [], 0
+        while most is None or size < most:
             piece = self.chunk()
             if not piece:
                 return b"".join(parts)
             parts.append(piece)
+            size += len(piece)
+        self.close(False)
+        return b"".join(parts)
 
     def text(self):
         return self.read().decode("utf-8", "replace")

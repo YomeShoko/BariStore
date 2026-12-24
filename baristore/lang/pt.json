@@ -1169,6 +1169,8 @@
  "Open BariStore's page, then try again.": "Abra a página do BariStore e tente novamente.",
  "{0} stopped.": "{0} parou.",
  "{0} stopped ({1}).": "{0} parou ({1}).",
+ "This device may not have the memory it needs.": "Este dispositivo pode não ter a memória necessária.",
+ "This module needs more memory than this device has.": "Este módulo precisa de mais memória do que este dispositivo tem.",
  "These modules change the same option.": "Estes módulos alteram a mesma opção.",
  "These modules cannot run together.": "Estes módulos não podem funcionar juntos.",
  "Sent.": "Enviado.",
