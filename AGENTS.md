@@ -182,7 +182,7 @@ guides, and on test only `dev/`. `.github/workflows/`: `release.yml`, `altsource
 - **The one protection** (E17: every earlier white-page fix was taken out): a-Shell reloads the page each time it
   comes in front (`reloadFromOrigin`) and has no handler for a web process iOS ended. The page paints its
   background first (`index.html`), then draws at once what it kept for the session (`sessionStorage`: the tab,
-  its pages and their scroll, the exit screen, BariStore's last state and catalog; `KEPT` names what a page
+  its pages and their scroll, the exit screen, BariStore's last state, catalog and modules; `KEPT` names what a page
   keeps, E12) before it asks anything; what is kept belongs to its run (`boot`): a new
   run at the same address opens at Featured. `Web.watch`
   makes the listener again at once after a stop (M9) and loads a page again that asks nothing within 1.5 s (M16).
