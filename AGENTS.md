@@ -366,6 +366,8 @@ pairing is tried three times (a device restored from another one needs it).
 
 - **A library whose signature is not its end is signed** (issue 133, `codesign.code_end`): what stands behind the last
   piece a load command names is dropped; a file cut before it is refused.
+- **A Mac's "._" files are left out** (issue 135, `bundle._of_a_mac`, told by their content): iOS takes `PlugIns/._X.appex`
+  for an extension, and BariStore then asked about the main profile.
 - **arm64_32 is kept and signed** (pull request 134, nuan4q; 4 KiB pages): a watch from Series 4 on takes an app whose own
   program has it (`watch.oldest_model`). Install on Apple Watch stays off at first; the pull request's on was not taken.
 - **A quick refresh looks at the device's app first** (issue 127, `install.unfit`): another folder than BariStore's

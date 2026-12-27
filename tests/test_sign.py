@@ -284,6 +284,19 @@ class Bundles(unittest.TestCase):
                 assert_pages(self, z.read(watch + "/Frameworks/y.dylib"), out)
                 assert_pages(self, z.read("Payload/A.app/Frameworks/x.dylib"), out)
 
+    def test_finder_data_is_left_out(self):
+        """Issue 135: iOS took PlugIns/._W.appex for an extension. A file of the app's own that is only named so stays."""
+        d, double = scratch("finder"), b"\0\5\x16\7\0\2\0\0Mac OS X        "
+        make_ipa(os.path.join(d, "in.ipa"), [
+            ("Payload/._A.app", double, 0o644), ("Payload/A.app/Info.plist", info("com.a", "A"), 0o644),
+            ("Payload/A.app/A", macho(0x8000), 0o755), ("Payload/A.app/._A", double, 0o644),
+            ("Payload/A.app/PlugIns/._W.appex", double, 0o644), ("Payload/A.app/._own", b"text", 0o644),
+            ("Payload/A.app/PlugIns/W.appex/Info.plist", info("com.a.w", "W"), 0o644),
+            ("Payload/A.app/PlugIns/W.appex/W", macho(0x8000), 0o755)])
+        ipa = bundle.Ipa(os.path.join(d, "in.ipa"))
+        self.assertEqual((ipa.left_out, [n for n in ipa.order if "._" in n]), (3, ["Payload/A.app/._own"]))
+        self.assertEqual([b.dir for b in ipa.bundles()], ["Payload/A.app", "Payload/A.app/PlugIns/W.appex"])
+
     def test_sinf_paths_of_missing_bundles(self):
         """SC_Info/Manifest.plist keeps only the FairPlay files the IPA has
         (AltStore's and SideStore's removeMissingAppExtensionReferences): an

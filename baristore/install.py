@@ -575,7 +575,7 @@ def read_ipa(ipa_path, opts, team, status, progress):
             progress("Reading the app", pct)
 
     ipa = bundle.Ipa(ipa_path, reading)
-    log("install: read in %.1f s%s" % (time.monotonic() - started, "; %d files outside Payload/ left out"
+    log("install: read in %.1f s%s" % (time.monotonic() - started, "; %d files that are not the app's left out"
                                          % ipa.left_out if ipa.left_out else ""))
     if opts.remove_extensions:
         log("install: removed %d extension files" % ipa.drop_extensions())
