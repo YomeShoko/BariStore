@@ -82,40 +82,6 @@
      }
     }
    ],
-   "releaseChannels": [
-    {
-     "track": "stable",
-     "releases": [
-      {
-       "version": "3.8.0",
-       "date": "2026-07-17",
-       "localizedDescription": "# ⚠️This build is OUTDATED. Please use [nightly version](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly) instead.\r\n\r\n# LiveContainer 3.8.0\r\n\r\n> [!Warning]\r\n> The standalone version requires **SideStore 0.6.2+** or **AltStore 2.2.1+** for installation.\r\n> To install LiveContainer with built-in SideStore (`LiveContainer+SideStore.ipa`), please use [Impactor](https://github.com/khcrysalis/Impactor) or [iloader](https://github.com/nab138/iloader). See [our installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore) for details.\r\n\r\n# New Features\r\n\r\n## Storage Management\r\n\r\n- Added a new storage management view with a breakdown of app bundles, containers, temporary files, app group data, tweaks, and other files. (Hidden apps' size is included in \"other\" section until unlocked)\r\n- Added per-app storage details, including app bundle size, container sizes, and last-used date.\r\n- Added actions to clean temporary files and caches, including guest app caches and LiveContainer's own caches.\r\n\r\n## Multiple LiveContainers\r\n- Added configurable launch priority for multiple LiveContainer instances, making shared-app shortcuts choose available instances in the order you prefer. (#1367)\r\n\r\n## Share to Apps in LiveContainer\r\nAdded a share extension to LiveContainer. When you share a URL or a file from iOS's share sheet, LiveContainer will ask which app you would like to open the URL/file in, so the old share to LiveContainer shortcut method is no lon",
-       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer%2BSideStore.ipa",
-       "size": 35403538,
-       "sha256": "97dc0fd2202fd4460efcab389943b8d5fdbb4988efff76b116b92b84a4662425",
-       "baristore": {
-        "warning": "The developers mark this build as outdated and recommend the nightly."
-       }
-      }
-     ]
-    },
-    {
-     "track": "nightly",
-     "releases": [
-      {
-       "version": "nightly 2026-12-18",
-       "date": "2026-12-18",
-       "localizedDescription": "**Commit:** [8db91242de6e8aba139bbb97dcd897dc7ea6294b](https://github.com/LiveContainer/LiveContainer/commit/8db91242de6e8aba139bbb97dcd897dc7ea6294b)\n**Message:** Fix #1797, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/50333973155/attempts/1).",
-       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer%2BSideStore.ipa",
-       "size": 22029601,
-       "sha256": "878c16c6a140a5c5515d8af24648f65707b3ba780d2da40c2de6641814f00514",
-       "baristore": {
-        "warning": "Nightly builds are pre-release and may be unstable."
-       }
-      }
-     ]
-    }
-   ],
    "appPermissions": {
     "entitlements": [],
     "privacy": {}
@@ -143,40 +109,6 @@
      "baristore": {
       "warning": "The developers mark this build as outdated and recommend the nightly."
      }
-    }
-   ],
-   "releaseChannels": [
-    {
-     "track": "stable",
-     "releases": [
-      {
-       "version": "3.8.0",
-       "date": "2026-07-17",
-       "localizedDescription": "# ⚠️This build is OUTDATED. Please use [nightly version](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly) instead.\r\n\r\n# LiveContainer 3.8.0\r\n\r\n> [!Warning]\r\n> The standalone version requires **SideStore 0.6.2+** or **AltStore 2.2.1+** for installation.\r\n> To install LiveContainer with built-in SideStore (`LiveContainer+SideStore.ipa`), please use [Impactor](https://github.com/khcrysalis/Impactor) or [iloader](https://github.com/nab138/iloader). See [our installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore) for details.\r\n\r\n# New Features\r\n\r\n## Storage Management\r\n\r\n- Added a new storage management view with a breakdown of app bundles, containers, temporary files, app group data, tweaks, and other files. (Hidden apps' size is included in \"other\" section until unlocked)\r\n- Added per-app storage details, including app bundle size, container sizes, and last-used date.\r\n- Added actions to clean temporary files and caches, including guest app caches and LiveContainer's own caches.\r\n\r\n## Multiple LiveContainers\r\n- Added configurable launch priority for multiple LiveContainer instances, making shared-app shortcuts choose available instances in the order you prefer. (#1367)\r\n\r\n## Share to Apps in LiveContainer\r\nAdded a share extension to LiveContainer. When you share a URL or a file from iOS's share sheet, LiveContainer will ask which app you would like to open the URL/file in, so the old share to LiveContainer shortcut method is no lon",
-       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer.ipa",
-       "size": 4707271,
-       "sha256": "b6fea95e30083382e29ffef88fa1aaa40b5069e1112e5307d490dab04648bba6",
-       "baristore": {
-        "warning": "The developers mark this build as outdated and recommend the nightly."
-       }
-      }
-     ]
-    },
-    {
-     "track": "nightly",
-     "releases": [
-      {
-       "version": "nightly 2026-12-18",
-       "date": "2026-12-18",
-       "localizedDescription": "**Commit:** [8db91242de6e8aba139bbb97dcd897dc7ea6294b](https://github.com/LiveContainer/LiveContainer/commit/8db91242de6e8aba139bbb97dcd897dc7ea6294b)\n**Message:** Fix #1797, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/50333973155/attempts/1).",
-       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-       "size": 3073366,
-       "sha256": "9bdaeed6db06cd4ab1d11e191d96b2b69cc2577fca2b66a57a4ce9b8a718f3b6",
-       "baristore": {
-        "warning": "Nightly builds are pre-release and may be unstable."
-       }
-      }
-     ]
     }
    ],
    "appPermissions": {
@@ -209,40 +141,6 @@
      }
     }
    ],
-   "releaseChannels": [
-    {
-     "track": "stable",
-     "releases": [
-      {
-       "version": "3.8.0",
-       "date": "2026-07-17",
-       "localizedDescription": "# ⚠️This build is OUTDATED. Please use [nightly version](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly) instead.\r\n\r\n# LiveContainer 3.8.0\r\n\r\n> [!Warning]\r\n> The standalone version requires **SideStore 0.6.2+** or **AltStore 2.2.1+** for installation.\r\n> To install LiveContainer with built-in SideStore (`LiveContainer+SideStore.ipa`), please use [Impactor](https://github.com/khcrysalis/Impactor) or [iloader](https://github.com/nab138/iloader). See [our installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore) for details.\r\n\r\n# New Features\r\n\r\n## Storage Management\r\n\r\n- Added a new storage management view with a breakdown of app bundles, containers, temporary files, app group data, tweaks, and other files. (Hidden apps' size is included in \"other\" section until unlocked)\r\n- Added per-app storage details, including app bundle size, container sizes, and last-used date.\r\n- Added actions to clean temporary files and caches, including guest app caches and LiveContainer's own caches.\r\n\r\n## Multiple LiveContainers\r\n- Added configurable launch priority for multiple LiveContainer instances, making shared-app shortcuts choose available instances in the order you prefer. (#1367)\r\n\r\n## Share to Apps in LiveContainer\r\nAdded a share extension to LiveContainer. When you share a URL or a file from iOS's share sheet, LiveContainer will ask which app you would like to open the URL/file in, so the old share to LiveContainer shortcut method is no lon",
-       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer.ipa",
-       "size": 4707271,
-       "sha256": "b6fea95e30083382e29ffef88fa1aaa40b5069e1112e5307d490dab04648bba6",
-       "baristore": {
-        "warning": "The developers mark this build as outdated and recommend the nightly."
-       }
-      }
-     ]
-    },
-    {
-     "track": "nightly",
-     "releases": [
-      {
-       "version": "nightly 2026-12-18",
-       "date": "2026-12-18",
-       "localizedDescription": "**Commit:** [8db91242de6e8aba139bbb97dcd897dc7ea6294b](https://github.com/LiveContainer/LiveContainer/commit/8db91242de6e8aba139bbb97dcd897dc7ea6294b)\n**Message:** Fix #1797, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/50333973155/attempts/1).",
-       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-       "size": 3073366,
-       "sha256": "9bdaeed6db06cd4ab1d11e191d96b2b69cc2577fca2b66a57a4ce9b8a718f3b6",
-       "baristore": {
-        "warning": "Nightly builds are pre-release and may be unstable."
-       }
-      }
-     ]
-    }
-   ],
    "appPermissions": {
     "entitlements": [],
     "privacy": {}
@@ -271,40 +169,6 @@
      "baristore": {
       "warning": "The developers mark this build as outdated and recommend the nightly."
      }
-    }
-   ],
-   "releaseChannels": [
-    {
-     "track": "stable",
-     "releases": [
-      {
-       "version": "3.8.0",
-       "date": "2026-07-17",
-       "localizedDescription": "# ⚠️This build is OUTDATED. Please use [nightly version](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly) instead.\r\n\r\n# LiveContainer 3.8.0\r\n\r\n> [!Warning]\r\n> The standalone version requires **SideStore 0.6.2+** or **AltStore 2.2.1+** for installation.\r\n> To install LiveContainer with built-in SideStore (`LiveContainer+SideStore.ipa`), please use [Impactor](https://github.com/khcrysalis/Impactor) or [iloader](https://github.com/nab138/iloader). See [our installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore) for details.\r\n\r\n# New Features\r\n\r\n## Storage Management\r\n\r\n- Added a new storage management view with a breakdown of app bundles, containers, temporary files, app group data, tweaks, and other files. (Hidden apps' size is included in \"other\" section until unlocked)\r\n- Added per-app storage details, including app bundle size, container sizes, and last-used date.\r\n- Added actions to clean temporary files and caches, including guest app caches and LiveContainer's own caches.\r\n\r\n## Multiple LiveContainers\r\n- Added configurable launch priority for multiple LiveContainer instances, making shared-app shortcuts choose available instances in the order you prefer. (#1367)\r\n\r\n## Share to Apps in LiveContainer\r\nAdded a share extension to LiveContainer. When you share a URL or a file from iOS's share sheet, LiveContainer will ask which app you would like to open the URL/file in, so the old share to LiveContainer shortcut method is no lon",
-       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer.ipa",
-       "size": 4707271,
-       "sha256": "b6fea95e30083382e29ffef88fa1aaa40b5069e1112e5307d490dab04648bba6",
-       "baristore": {
-        "warning": "The developers mark this build as outdated and recommend the nightly."
-       }
-      }
-     ]
-    },
-    {
-     "track": "nightly",
-     "releases": [
-      {
-       "version": "nightly 2026-12-18",
-       "date": "2026-12-18",
-       "localizedDescription": "**Commit:** [8db91242de6e8aba139bbb97dcd897dc7ea6294b](https://github.com/LiveContainer/LiveContainer/commit/8db91242de6e8aba139bbb97dcd897dc7ea6294b)\n**Message:** Fix #1797, bump version\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/50333973155/attempts/1).",
-       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
-       "size": 3073366,
-       "sha256": "9bdaeed6db06cd4ab1d11e191d96b2b69cc2577fca2b66a57a4ce9b8a718f3b6",
-       "baristore": {
-        "warning": "Nightly builds are pre-release and may be unstable."
-       }
-      }
-     ]
     }
    ],
    "appPermissions": {
@@ -349,12 +213,12 @@
    "category": "games",
    "versions": [
     {
-     "version": "v0.3.19",
-     "date": "2026-12-26",
-     "localizedDescription": "**New since 0.3.13** (0.3.14 to 0.3.18 were test builds: everything in them is here)\n\n<!-- news: Lossless Scaling frame generation, importing your own games, and Vulkan games that show FPS and can be paused. -->\n\n**The app**\n- Lossless Scaling frame generation, 2x, 3x or 4x, for DirectX 10, 11 and 12 games. You need your own copy of Lossless Scaling on the Steam account you use in Madeira. Set it up in Settings > Display and Graphics, then choose it on a game's page under Display\n- Madeira has its own VPN for JIT (needs a paid certificate and a signer that allows it), so you may not need LocalDevVPN. Settings > JIT has a test button. LocalDevVPN works as before\n- Add a Game can import a game from a folder or a zip. You can pause it and go on later\n- A new app icon in frosted glass\n- The overlay shows FPS, GPU and GPU MS in Vulkan games, and Pause works in them\n- The new Library is in German, Spanish, Korean, Brazilian Portuguese, Russian and Simplified Chinese, scrolls smoother and follows your controller\n- The Delete window names the folder that will be deleted\n- Game ratings now follow all runs of a game instead of the last one. 115 ratings were corrected\n- On iPhones with 12 GB of memory and iOS 27, a notice says when this copy of Madeira gets less memory than it could\n- Shake your device on the Credits page\n\n**Downloads**\n- Steam and EA downloads should unpack faster\n- A Steam download goes on when Steam refuses a small shared part, as with BioShock and Mafia\n- A Steam ga",
-     "downloadURL": "https://github.com/willfaust/Madeira/releases/download/v0.3.19/Madeira-0.3.19.ipa",
-     "size": 437829083,
-     "sha256": "9a9fe8d870c0207148cbb59c0a7c5c34cf8f0eb70f018c8b9153d5bff4ff4d38",
+     "version": "v0.3.23",
+     "date": "2026-12-27",
+     "localizedDescription": "**New since 0.3.19** (0.3.20 to 0.3.22 were test builds: everything in them is here)\n\n<!-- news: Runtime downloads that carry on after a stall, message boxes that take taps, and fixes for Halo MCC and Fallout 76. -->\n\n**The app**\n- Downloads in Settings > Runtimes try again and go on where they stopped, instead of ending with \"The request timed out\"\n- A Steam download now says why it doesn't come from a PC on your network, and Madeira finds some PCs it used to miss\n- When Steam refuses to start a game, the start screen says so and tells you what to do, instead of \"Steam is installing content\"\n- Madeira goes back to the Library after you leave a game that was started by a launcher, instead of staying on its last picture\n- The app icon is lit from behind, and it should show your wallpaper through it with the iPhone's Clear icon look\n\n**Games**\n- OK and X on a game's own message box should take taps, also when the box is drawn over the game\n- Resident Evil Requiem and other DirectX 12 games should no longer stop when Apple's shader converter crashes once: Madeira tries again\n- Halo: The Master Chief Collection should get past its loading screen to the Microsoft sign-in on the first start\n- Fallout 76 should no longer close right at the start\n- Minecraft Dungeons II (Xbox copy) is told that you are signed in and online\n- Overwatch gets two more fixes. It still doesn't get into the game\n- Aokana has new recommended settings (thanks to wenze-allen)\n\n**Before you install**\n- It inst",
+     "downloadURL": "https://github.com/willfaust/Madeira/releases/download/v0.3.23/Madeira-0.3.23.ipa",
+     "size": 446446934,
+     "sha256": "5f00b818f52b98952b84dd5f21f05fa627799818d594160f9695f1e14306364a",
      "minOSVersion": "26.0"
     }
    ],
