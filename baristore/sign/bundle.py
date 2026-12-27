@@ -520,7 +520,7 @@ class Ipa:
 
     def signed_entitlements(self, path, reader):
         """The entitlements the Mach-O at `path` came signed with (a fat
-        one's first 64-bit slice), {} when none can be read; asked before it
+        one's first 64-bit slice, or its Apple Watch one), {} when none can be read; asked before it
         is signed again. A thin one's signature is read from `reader`, the
         archive, at the end of the file (a compressed one is read through:
         kept for the entry, which an app's groups and its signing both ask)."""
@@ -552,7 +552,8 @@ class Ipa:
             if entry.streamed is None:
                 data = entry.data
                 if data[:4] == b"\xca\xfe\xba\xbe":
-                    wide = [x for x in codesign.fat_slices(data) if x[0] & codesign.CPU_ARCH_ABI64]
+                    wide = [x for x in codesign.fat_slices(data)
+                            if x[0] & codesign.CPU_ARCH_ABI64 or x[0] == codesign.CPU_ARM64_32]
                     if not wide:
                         return {}
                     data = data[wide[0][2]:wide[0][2] + wide[0][3]]
