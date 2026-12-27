@@ -82,6 +82,40 @@
      }
     }
    ],
+   "releaseChannels": [
+    {
+     "track": "stable",
+     "releases": [
+      {
+       "version": "3.8.0",
+       "date": "2026-07-17",
+       "localizedDescription": "# ⚠️This build is OUTDATED. Please use [nightly version](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly) instead.\r\n\r\n# LiveContainer 3.8.0\r\n\r\n> [!Warning]\r\n> The standalone version requires **SideStore 0.6.2+** or **AltStore 2.2.1+** for installation.\r\n> To install LiveContainer with built-in SideStore (`LiveContainer+SideStore.ipa`), please use [Impactor](https://github.com/khcrysalis/Impactor) or [iloader](https://github.com/nab138/iloader). See [our installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore) for details.\r\n\r\n# New Features\r\n\r\n## Storage Management\r\n\r\n- Added a new storage management view with a breakdown of app bundles, containers, temporary files, app group data, tweaks, and other files. (Hidden apps' size is included in \"other\" section until unlocked)\r\n- Added per-app storage details, including app bundle size, container sizes, and last-used date.\r\n- Added actions to clean temporary files and caches, including guest app caches and LiveContainer's own caches.\r\n\r\n## Multiple LiveContainers\r\n- Added configurable launch priority for multiple LiveContainer instances, making shared-app shortcuts choose available instances in the order you prefer. (#1367)\r\n\r\n## Share to Apps in LiveContainer\r\nAdded a share extension to LiveContainer. When you share a URL or a file from iOS's share sheet, LiveContainer will ask which app you would like to open the URL/file in, so the old share to LiveContainer shortcut method is no lon",
+       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer%2BSideStore.ipa",
+       "size": 35403538,
+       "sha256": "97dc0fd2202fd4460efcab389943b8d5fdbb4988efff76b116b92b84a4662425",
+       "baristore": {
+        "warning": "The developers mark this build as outdated and recommend the nightly."
+       }
+      }
+     ]
+    },
+    {
+     "track": "nightly",
+     "releases": [
+      {
+       "version": "nightly 2026-12-27",
+       "date": "2026-12-27",
+       "localizedDescription": "**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
+       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer%2BSideStore.ipa",
+       "size": 22045396,
+       "sha256": "c240af93c151cb488265b1432f85227e557555b5ef374a3f5560f77bd357afe9",
+       "baristore": {
+        "warning": "Nightly builds are pre-release and may be unstable."
+       }
+      }
+     ]
+    }
+   ],
    "appPermissions": {
     "entitlements": [],
     "privacy": {}
@@ -109,6 +143,40 @@
      "baristore": {
       "warning": "The developers mark this build as outdated and recommend the nightly."
      }
+    }
+   ],
+   "releaseChannels": [
+    {
+     "track": "stable",
+     "releases": [
+      {
+       "version": "3.8.0",
+       "date": "2026-07-17",
+       "localizedDescription": "# ⚠️This build is OUTDATED. Please use [nightly version](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly) instead.\r\n\r\n# LiveContainer 3.8.0\r\n\r\n> [!Warning]\r\n> The standalone version requires **SideStore 0.6.2+** or **AltStore 2.2.1+** for installation.\r\n> To install LiveContainer with built-in SideStore (`LiveContainer+SideStore.ipa`), please use [Impactor](https://github.com/khcrysalis/Impactor) or [iloader](https://github.com/nab138/iloader). See [our installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore) for details.\r\n\r\n# New Features\r\n\r\n## Storage Management\r\n\r\n- Added a new storage management view with a breakdown of app bundles, containers, temporary files, app group data, tweaks, and other files. (Hidden apps' size is included in \"other\" section until unlocked)\r\n- Added per-app storage details, including app bundle size, container sizes, and last-used date.\r\n- Added actions to clean temporary files and caches, including guest app caches and LiveContainer's own caches.\r\n\r\n## Multiple LiveContainers\r\n- Added configurable launch priority for multiple LiveContainer instances, making shared-app shortcuts choose available instances in the order you prefer. (#1367)\r\n\r\n## Share to Apps in LiveContainer\r\nAdded a share extension to LiveContainer. When you share a URL or a file from iOS's share sheet, LiveContainer will ask which app you would like to open the URL/file in, so the old share to LiveContainer shortcut method is no lon",
+       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer.ipa",
+       "size": 4707271,
+       "sha256": "b6fea95e30083382e29ffef88fa1aaa40b5069e1112e5307d490dab04648bba6",
+       "baristore": {
+        "warning": "The developers mark this build as outdated and recommend the nightly."
+       }
+      }
+     ]
+    },
+    {
+     "track": "nightly",
+     "releases": [
+      {
+       "version": "nightly 2026-12-27",
+       "date": "2026-12-27",
+       "localizedDescription": "**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
+       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
+       "size": 3088770,
+       "sha256": "570c765bc127c096f83a90967de38eb066e29d158404fc2b4572d51c01726e85",
+       "baristore": {
+        "warning": "Nightly builds are pre-release and may be unstable."
+       }
+      }
+     ]
     }
    ],
    "appPermissions": {
@@ -141,6 +209,40 @@
      }
     }
    ],
+   "releaseChannels": [
+    {
+     "track": "stable",
+     "releases": [
+      {
+       "version": "3.8.0",
+       "date": "2026-07-17",
+       "localizedDescription": "# ⚠️This build is OUTDATED. Please use [nightly version](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly) instead.\r\n\r\n# LiveContainer 3.8.0\r\n\r\n> [!Warning]\r\n> The standalone version requires **SideStore 0.6.2+** or **AltStore 2.2.1+** for installation.\r\n> To install LiveContainer with built-in SideStore (`LiveContainer+SideStore.ipa`), please use [Impactor](https://github.com/khcrysalis/Impactor) or [iloader](https://github.com/nab138/iloader). See [our installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore) for details.\r\n\r\n# New Features\r\n\r\n## Storage Management\r\n\r\n- Added a new storage management view with a breakdown of app bundles, containers, temporary files, app group data, tweaks, and other files. (Hidden apps' size is included in \"other\" section until unlocked)\r\n- Added per-app storage details, including app bundle size, container sizes, and last-used date.\r\n- Added actions to clean temporary files and caches, including guest app caches and LiveContainer's own caches.\r\n\r\n## Multiple LiveContainers\r\n- Added configurable launch priority for multiple LiveContainer instances, making shared-app shortcuts choose available instances in the order you prefer. (#1367)\r\n\r\n## Share to Apps in LiveContainer\r\nAdded a share extension to LiveContainer. When you share a URL or a file from iOS's share sheet, LiveContainer will ask which app you would like to open the URL/file in, so the old share to LiveContainer shortcut method is no lon",
+       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer.ipa",
+       "size": 4707271,
+       "sha256": "b6fea95e30083382e29ffef88fa1aaa40b5069e1112e5307d490dab04648bba6",
+       "baristore": {
+        "warning": "The developers mark this build as outdated and recommend the nightly."
+       }
+      }
+     ]
+    },
+    {
+     "track": "nightly",
+     "releases": [
+      {
+       "version": "nightly 2026-12-27",
+       "date": "2026-12-27",
+       "localizedDescription": "**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
+       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
+       "size": 3088770,
+       "sha256": "570c765bc127c096f83a90967de38eb066e29d158404fc2b4572d51c01726e85",
+       "baristore": {
+        "warning": "Nightly builds are pre-release and may be unstable."
+       }
+      }
+     ]
+    }
+   ],
    "appPermissions": {
     "entitlements": [],
     "privacy": {}
@@ -169,6 +271,40 @@
      "baristore": {
       "warning": "The developers mark this build as outdated and recommend the nightly."
      }
+    }
+   ],
+   "releaseChannels": [
+    {
+     "track": "stable",
+     "releases": [
+      {
+       "version": "3.8.0",
+       "date": "2026-07-17",
+       "localizedDescription": "# ⚠️This build is OUTDATED. Please use [nightly version](https://github.com/LiveContainer/LiveContainer/releases/tag/nightly) instead.\r\n\r\n# LiveContainer 3.8.0\r\n\r\n> [!Warning]\r\n> The standalone version requires **SideStore 0.6.2+** or **AltStore 2.2.1+** for installation.\r\n> To install LiveContainer with built-in SideStore (`LiveContainer+SideStore.ipa`), please use [Impactor](https://github.com/khcrysalis/Impactor) or [iloader](https://github.com/nab138/iloader). See [our installation guide](https://livecontainer.github.io/docs/installation/lc_sidestore) for details.\r\n\r\n# New Features\r\n\r\n## Storage Management\r\n\r\n- Added a new storage management view with a breakdown of app bundles, containers, temporary files, app group data, tweaks, and other files. (Hidden apps' size is included in \"other\" section until unlocked)\r\n- Added per-app storage details, including app bundle size, container sizes, and last-used date.\r\n- Added actions to clean temporary files and caches, including guest app caches and LiveContainer's own caches.\r\n\r\n## Multiple LiveContainers\r\n- Added configurable launch priority for multiple LiveContainer instances, making shared-app shortcuts choose available instances in the order you prefer. (#1367)\r\n\r\n## Share to Apps in LiveContainer\r\nAdded a share extension to LiveContainer. When you share a URL or a file from iOS's share sheet, LiveContainer will ask which app you would like to open the URL/file in, so the old share to LiveContainer shortcut method is no lon",
+       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/3.8.0/LiveContainer.ipa",
+       "size": 4707271,
+       "sha256": "b6fea95e30083382e29ffef88fa1aaa40b5069e1112e5307d490dab04648bba6",
+       "baristore": {
+        "warning": "The developers mark this build as outdated and recommend the nightly."
+       }
+      }
+     ]
+    },
+    {
+     "track": "nightly",
+     "releases": [
+      {
+       "version": "nightly 2026-12-27",
+       "date": "2026-12-27",
+       "localizedDescription": "**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
+       "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
+       "size": 3088770,
+       "sha256": "570c765bc127c096f83a90967de38eb066e29d158404fc2b4572d51c01726e85",
+       "baristore": {
+        "warning": "Nightly builds are pre-release and may be unstable."
+       }
+      }
+     ]
     }
    ],
    "appPermissions": {
