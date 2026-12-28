@@ -24,11 +24,10 @@
    "versions": [
     {
      "version": "nightly 2026-10-27",
-     "date": "2026-10-27",
+     "date": "2026-10-27T04:19:40Z",
      "localizedDescription": "This is an ⚠️ **EXPERIMENTAL** ⚠️ Nightly build for commit [cd260851ae99bf1fc946b123db24e89c8cd21dc6](https://github.com/SideStore/SideStore/commit/cd260851ae99bf1fc946b123db24e89c8cd21dc6).\n\nNightly builds are **extremely experimental builds only meant to be used by developers and beta testers. They often contain bugs and experimental features. Use at your own risk!**\n\n## Build Info\n\nBuilt at (UTC): `Tue Oct 27 04:19:32 2026`\nBuilt at (UTC date): `2026-10-27`\nCommit SHA: `cd260851ae99bf1fc946b123db24e89c8cd21dc6`\nVersion: `0.7.0-20261027.1507+cd260851`\n#### What's Changed:\n- Update SDK to 27.2 and runner to xcode-27\n\n#### Full Changelog: [d97ec133...cd260851](https://github.com/SideStore/SideStore/compare/d97ec133719d79916675bdaf722b82a8d091d545...cd260851ae99bf1fc946b123db24e89c8cd21dc6)\n",
      "downloadURL": "https://github.com/SideStore/SideStore/releases/download/nightly/SideStore.ipa",
      "size": 30681634,
-     "sha256": "3423b6296158713d9497cd6c0816c3214e2369abf40d772e1249d7c2096316fc",
      "baristore": {
       "warning": "Nightly builds are pre-release and may be unstable."
      }
@@ -40,11 +39,10 @@
      "releases": [
       {
        "version": "nightly 2026-10-27",
-       "date": "2026-10-27",
+       "date": "2026-10-27T04:19:40Z",
        "localizedDescription": "This is an ⚠️ **EXPERIMENTAL** ⚠️ Nightly build for commit [cd260851ae99bf1fc946b123db24e89c8cd21dc6](https://github.com/SideStore/SideStore/commit/cd260851ae99bf1fc946b123db24e89c8cd21dc6).\n\nNightly builds are **extremely experimental builds only meant to be used by developers and beta testers. They often contain bugs and experimental features. Use at your own risk!**\n\n## Build Info\n\nBuilt at (UTC): `Tue Oct 27 04:19:32 2026`\nBuilt at (UTC date): `2026-10-27`\nCommit SHA: `cd260851ae99bf1fc946b123db24e89c8cd21dc6`\nVersion: `0.7.0-20261027.1507+cd260851`\n#### What's Changed:\n- Update SDK to 27.2 and runner to xcode-27\n\n#### Full Changelog: [d97ec133...cd260851](https://github.com/SideStore/SideStore/compare/d97ec133719d79916675bdaf722b82a8d091d545...cd260851ae99bf1fc946b123db24e89c8cd21dc6)\n",
        "downloadURL": "https://github.com/SideStore/SideStore/releases/download/nightly/SideStore.ipa",
        "size": 30681634,
-       "sha256": "3423b6296158713d9497cd6c0816c3214e2369abf40d772e1249d7c2096316fc",
        "baristore": {
         "warning": "Nightly builds are pre-release and may be unstable."
        }
@@ -104,11 +102,10 @@
      "releases": [
       {
        "version": "nightly 2026-12-27",
-       "date": "2026-12-27",
+       "date": "2026-12-27T13:27:15Z",
        "localizedDescription": "**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
        "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer%2BSideStore.ipa",
        "size": 22045396,
-       "sha256": "c240af93c151cb488265b1432f85227e557555b5ef374a3f5560f77bd357afe9",
        "baristore": {
         "warning": "Nightly builds are pre-release and may be unstable."
        }
@@ -167,11 +164,10 @@
      "releases": [
       {
        "version": "nightly 2026-12-27",
-       "date": "2026-12-27",
+       "date": "2026-12-27T13:27:15Z",
        "localizedDescription": "**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
        "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
        "size": 3088770,
-       "sha256": "570c765bc127c096f83a90967de38eb066e29d158404fc2b4572d51c01726e85",
        "baristore": {
         "warning": "Nightly builds are pre-release and may be unstable."
        }
@@ -231,11 +227,10 @@
      "releases": [
       {
        "version": "nightly 2026-12-27",
-       "date": "2026-12-27",
+       "date": "2026-12-27T13:27:15Z",
        "localizedDescription": "**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
        "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
        "size": 3088770,
-       "sha256": "570c765bc127c096f83a90967de38eb066e29d158404fc2b4572d51c01726e85",
        "baristore": {
         "warning": "Nightly builds are pre-release and may be unstable."
        }
@@ -295,11 +290,10 @@
      "releases": [
       {
        "version": "nightly 2026-12-27",
-       "date": "2026-12-27",
+       "date": "2026-12-27T13:27:15Z",
        "localizedDescription": "**Commit:** [527ea7ec64b4a2ac9de4016cc7d20969a32e81f1](https://github.com/LiveContainer/LiveContainer/commit/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1)\n**Message:** allow add-on to set badge for a tab\n\nThis is a nightly release [created automatically with GitHub Actions workflow](https://github.com/LiveContainer/LiveContainer/actions/runs/52115113882/attempts/1).",
        "downloadURL": "https://github.com/LiveContainer/LiveContainer/releases/download/nightly/LiveContainer.ipa",
        "size": 3088770,
-       "sha256": "570c765bc127c096f83a90967de38eb066e29d158404fc2b4572d51c01726e85",
        "baristore": {
         "warning": "Nightly builds are pre-release and may be unstable."
        }
