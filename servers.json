@@ -1,10 +1,12 @@
 {
   "schema": 1,
-  "checked_at": 1798409346,
+  "checked_at": 1798424549,
   "servers": [
     "https://ani.iloader.app",
     "https://ani.jkcoxson.com",
     "https://mac-ani.jkcoxson.com",
-    "https://ani.sidestore.zip"
+    "https://ani.sidestore.app",
+    "https://ani.sidestore.zip",
+    "https://new.ani.sidestore.io"
   ]
 }
