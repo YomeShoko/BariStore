@@ -362,6 +362,23 @@ pairing is tried three times (a device restored from another one needs it).
   the file whose SHA-256 the repository lists (1.6.9).
 - A row's words wrap before they are cut (owner, 2026-12-23): check long names at 320 px.
 
+## 1.7.3 (untested on device)
+
+- **An app several sources list shows what each version's source says** (issue 146, pull request 147, AadityaJain-Dev;
+  `store.as_shown`, `asShown`): the catalog's app is the first source's, `by_source` holds only what another says
+  differently. An installed app's page opens on its own source's version.
+- **Increased Memory Limit asks for Extended Virtual Addressing too** (issue 140), in one request: naming one alone can
+  take the other off the App ID. Apple refuses the second to a free team (others measured HTTP 403), then the first
+  goes alone. An extension with an App ID of its own that came signed with either (LiveContainer's LiveProcess) gets
+  them as well.
+- **A nightly without its IPA is kept in BariStore's source for two days** (issue 141, `build.py` on `altsource`): on
+  2026-12-27 LiveContainer's upload failed halfway and the next run of the schedule came seven hours later (GitHub
+  delays it by 3 to 7 hours). A nightly has no SHA-256 there, as its file changes at the same address in between.
+- **Deleting off Wi-Fi** (issue 149): only the device is needed, so it goes JIT's way (`App.near_device`): asked for
+  Airplane Mode on mobile data, nothing asked in Airplane Mode.
+- Refused: watch-only IPAs (pull request 137): BariStore's list, refresh and profiles are of apps on the device. A
+  module cannot do it either: none reaches the watch.
+
 ## 1.7.2 (untested on device)
 
 - **A library whose signature is not its end is signed** (issue 133, `codesign.code_end`): what stands behind the last

@@ -175,8 +175,8 @@ mobile data (several apps are all signed first), asks you to **turn on Airplane 
 (the loopback VPN still carries it there), and waits for it (or for **Check**, if it is not noticed).
 After the IPA transfer and the Install command, **turn off Airplane Mode** so iOS can finish online.
 BariStore keeps listening for the result and checks the connection again before sending the next app. A step that needs the internet again in Airplane Mode (a follow-up such as giving
-LiveContainer its certificate, when Apple must be asked) asks you to **turn off Airplane Mode** first. JIT in
-Airplane Mode asks nothing: the device is reached as it is. Pairing, the Shortcuts and BariStore's own checks ask
+LiveContainer its certificate, when Apple must be asked) asks you to **turn off Airplane Mode** first. JIT and
+deleting an app need only the device: in Airplane Mode they ask nothing. Pairing, the Shortcuts and BariStore's own checks ask
 for Wi-Fi (pairing cannot work without it: § Pairing).
 
 **On Wi-Fi without the loopback VPN** an install or an update started on the page does not stop: iOS runs one VPN at a
@@ -264,8 +264,9 @@ A session stays open while BariStore runs and is checked before it is used again
 4. **App IDs and profiles:** with **Use main profile** (on at first) one App ID for the app, whose profile also signs
    its extensions, each under its own identifier, as SideStore's "Keep App Extensions (Use Main Profile)" does;
    without it one App ID per app and per extension. Your team's identifier is appended; an App ID is reused when it
-   exists, new when not; app groups and Increased Memory Limit when needed; then a profile for each. If iOS refuses
-   the extensions on the app's profile, BariStore asks: an App ID for each, without extensions, or cancel.
+   exists, new when not; app groups and Increased Memory Limit (with Extended Virtual Addressing, which Apple
+   refuses a free team) when needed; then a profile for each. If iOS refuses the extensions on the app's profile,
+   BariStore asks: an App ID for each, without extensions, or cancel.
 5. **Signing,** deepest bundle first: identifiers, Info.plists and profiles; each binary's 16 KB pages hashed into a
    CodeDirectory, with requirements, entitlements and a CMS signature made with your certificate's key; each
    bundle's `_CodeSignature/CodeResources`. A binary goes straight from the original IPA into the signed one as it

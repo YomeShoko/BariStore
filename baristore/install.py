@@ -33,6 +33,7 @@ LIVECONTAINER_SIDESTORE = "livecontainer+sidestore"   # SideStore's files inside
 STIKDEBUG = "stikdebug"                       # reads the pairing file
 
 INCREASED_MEMORY = "com.apple.developer.kernel.increased-memory-limit"
+EXTENDED_ADDRESSING = "com.apple.developer.kernel.extended-virtual-addressing"
 IMPORT_INSTEAD = "Import that device's certificate instead"
 
 
@@ -639,6 +640,15 @@ def fits(ipa_path, facts, tv=False):
             "tvOS" if tv else "iOS", info["MinimumOSVersion"], facts["OSVersion"]))
 
 
+def with_more_memory(ipa, main, own, for_watch):
+    """The bundles Increased Memory Limit is for: the app, and an extension with an App ID of its own that came signed
+    with a memory entitlement (LiveContainer's LiveProcess, which runs apps in windows of their own; issue 140)."""
+    with bundle.archive(ipa.path) as reader:
+        return {main.dir} | {b.dir for b in own if b.dir != main.dir and not for_watch(b) and any(
+            ipa.signed_entitlements(b.dir + "/" + b.executable, reader).get(k) is True
+            for k in (INCREASED_MEMORY, EXTENDED_ADDRESSING))}
+
+
 def as_signed(ipa_path, udid):
     """An IPA installed as whoever made it signed it (`Options.keep_signature`): what is looked at is whether iOS can
     take it at all, so a wrong one is said here and not after it was sent. No profile inside is an App Store app:
@@ -740,12 +750,13 @@ def prepare_and_sign(ctx, holder, ipa_path, opts, status, progress):
     if group:
         log("install: app group %s%s" % (group, "" if group_id else " refused"))
     register_watches(portal, team, watches)
+    more_memory = with_more_memory(ipa, main, own, for_watch) if opts.increased_memory else ()
     status("Profile%s for %s" % ("" if len(own) == 1 else "s", main.name))
 
     def profile_for(b):
         app_id = app_ids[b.dir]
         grouped = portal.assign_group(team, app_id, group_id) if group_id else False
-        if opts.increased_memory and b.dir == main.dir:
+        if b.dir in more_memory:
             try:
                 portal.add_increased_memory(team, app_id)
             except portal_mod.PortalError as e:
