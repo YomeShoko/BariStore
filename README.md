@@ -16,7 +16,8 @@ news. Apps with a source of their own are offered through that source
 - `config.json`: the source, its apps (where each one's releases are) and its
   news, each story in BariStore's languages too (`localized`).
 - `build.py`: makes `apps.json` from it (`GITHUB_TOKEN=… python3 build.py`).
-  What cannot be asked keeps what `apps.json` had.
+  What cannot be asked, and a release without its IPA (a nightly being replaced),
+  keeps what `apps.json` had.
 - `.github/workflows/altsource.yml`: runs it every 30 minutes (subject to scheduler delays) (from main) and when
   this branch changes.
 

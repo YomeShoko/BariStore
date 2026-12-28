@@ -5,11 +5,13 @@ or, for Stremio, its own IPA as Stremio's source names it. The store reads
 this file instead of GitHub's API, which refused it past its rate limit.
 
 .github/workflows/altsource.yml runs it every 30 minutes and when this branch
-changes. What could not be asked keeps what the last apps.json had; a file
-that would not change is not written again.
+changes. What could not be asked keeps what the last apps.json had, and so does
+a release that is there without its IPA (`kept`); a file that would not change
+is not written again.
 
     GITHUB_TOKEN=... python3 build.py"""
 
+import datetime
 import hashlib
 import json
 import os
@@ -22,7 +24,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "apps.json")
 AGENT = "BariStore-source"
 NIGHTLY = "Nightly builds are pre-release and may be unstable."
+MISSING = object()       # a release that should have its IPA and has not
 OUTDATED = "The developers mark this build as outdated and recommend the nightly."
+KEEP_NIGHTLY = datetime.timedelta(days=2)
 STREMIO = "https://dl.strem.io/apple/altstore/source.json"
 
 
@@ -57,13 +61,17 @@ def unusable(rel):
 def version(rel, asset, nightly):
     """A release's asset as an AltSource version, named as BariStore 1.4.2
     named it (the tag; "nightly" and the asset's date), so an app it
-    installed sees no update that is none."""
-    date = text(asset, "updated_at")[:10]
+    installed sees no update that is none. A nightly's file is replaced at its
+    address between two runs, hours apart: its SHA-256 would refuse the new
+    one, so it has none, and its date has the time (the store keeps a
+    download by it)."""
+    updated = text(asset, "updated_at")
+    date = updated[:10]
     digest = text(asset, "digest")
-    v = {"version": "nightly " + date if nightly else text(rel, "tag_name"), "date": date,
+    v = {"version": "nightly " + date if nightly else text(rel, "tag_name"), "date": updated if nightly else date,
          "localizedDescription": text(rel, "body")[:1500], "downloadURL": text(asset, "browser_download_url"),
          "size": asset.get("size") if isinstance(asset.get("size"), int) else 0}
-    if digest.startswith("sha256:"):
+    if digest.startswith("sha256:") and not nightly:
         v["sha256"] = digest[len("sha256:"):]
     warning = NIGHTLY if nightly else ""
     if "OUTDATED" in (text(rel, "name") + "\n" + text(rel, "body")).upper():
@@ -77,7 +85,7 @@ def from_github(spec, cache):
     """(stable, nightly) of the spec's repository: the newest release that is
     neither a draft nor a pre-release and whose tag is no alpha, beta or rc
     (none when its developers mark it unusable), and the release tagged
-    "nightly"; each with the asset the spec names."""
+    "nightly"; each with the asset the spec names, MISSING without it."""
     repo = spec["repo"]
     if repo not in cache:
         cache[repo] = get_json("https://api.github.com/repos/%s/releases?per_page=30" % repo,
@@ -93,13 +101,32 @@ def from_github(spec, cache):
     stable = next((r for r in releases if r.get("draft") is not True and r.get("prerelease") is not True
                    and stable_tag(text(r, "tag_name"))), None)
     out = [None, None]
-    if stable and not unusable(stable) and asset_of(stable):
-        out[0] = version(stable, asset_of(stable), False)
+    if stable and not unusable(stable):
+        out[0] = version(stable, asset_of(stable), False) if asset_of(stable) else MISSING
     if spec.get("nightly"):
         rel = next((r for r in releases if text(r, "tag_name") == "nightly"), None)
-        if rel and asset_of(rel):
-            out[1] = version(rel, asset_of(rel), True)
+        out[1] = version(rel, asset_of(rel), True) if rel and asset_of(rel) else MISSING
     return out
+
+
+def kept(previous, track, now):
+    """What the last apps.json had of a track whose release has no IPA now: a
+    nightly's files are deleted and uploaded again, which can fail halfway
+    (LiveContainer's on 2026-12-27: it was offered no more for seven hours,
+    issue 141). Its address stays the same, so the kept one is the new build
+    as soon as that is there. A nightly gone for KEEP_NIGHTLY is given up."""
+    tracks = {t.get("track"): t.get("releases") for t in (previous or {}).get("releaseChannels", [])}
+    found = tracks.get(track) or (previous or {}).get("versions", []) if track == "stable" else tracks.get(track)
+    if not found or track == "stable" and text(found[0], "version").startswith("nightly "):
+        return None
+    v = dict(found[0])
+    if track == "nightly":
+        v.pop("sha256", None)
+        ours = v["baristore"] = dict(v.get("baristore") or {})
+        since = ours.setdefault("missingSince", now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        if now - datetime.datetime.strptime(since, "%Y-%m-%dT%H:%M:%SZ") > KEEP_NIGHTLY:
+            return None
+    return v
 
 
 def from_stremio(app, previous):
@@ -130,9 +157,10 @@ def from_stremio(app, previous):
     return [v, None]
 
 
-def build(config, previous, log=print):
+def build(config, previous, log=print, now=None):
     before = {text(a, "bundleIdentifier"): a for a in (previous or {}).get("apps", []) if isinstance(a, dict)}
     cache, apps, failed = {}, [], 0
+    now = now or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
     for spec in config["apps"]:
         app = {k: v for k, v in spec.items() if k not in ("github", "stremio", "minOSVersion")}
         bid = app["bundleIdentifier"]
@@ -145,6 +173,12 @@ def build(config, previous, log=print):
             if bid in before:
                 apps.append(before[bid])
             continue
+        if stable is MISSING:
+            stable = kept(before.get(bid), "stable", now)
+            log("%s: the stable release has no IPA (%s)" % (app["name"], "kept the last one" if stable else "none"))
+        if nightly is MISSING:
+            nightly = kept(before.get(bid), "nightly", now)
+            log("%s: no nightly IPA (%s)" % (app["name"], "kept the last one" if nightly else "none"))
         for v in (stable, nightly):
             if v and spec.get("minOSVersion") and "minOSVersion" not in v:
                 v["minOSVersion"] = spec["minOSVersion"]
