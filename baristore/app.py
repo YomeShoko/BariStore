@@ -10,7 +10,7 @@ import traceback
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-from . import VERSION, accounts, ashell, devices, enterprise, held, home, http, install, lcapps, links, state, store, texts
+from . import VERSION, accounts, ashell, devices, enterprise, held, home, http, install, lcapps, libraries, links, state, store, texts
 from .apple import anisette, gsa, portal as portal_mod
 from .device import jit, jsjit, mounter, services, session as session_mod, watch
 from .device.tcp import TcpError
@@ -2123,7 +2123,8 @@ class App:
         elif job.enterprise is not None:
             if opts.increased_memory and job.enterprise.entitlements.get(install.INCREASED_MEMORY) is not True:
                 raise TaskError("This profile does not allow Increased Memory Limit.")
-            prepared = enterprise.prepare_and_sign(job.enterprise, ipa, opts, previous, self.step, self.progress)
+            with libraries.in_app(ipa, opts.libraries) as whole:
+                prepared = enterprise.prepare_and_sign(job.enterprise, whole, opts, previous, self.step, self.progress)
         else:
             if job.vpn and opts.watch_app and not opts.remove_extensions and bundle.peek(ipa).watch:
                 job.session     # its Apple Watch app is signed for the paired watch, which only the device names
@@ -2131,7 +2132,8 @@ class App:
                                   job.device_ids(self.i["device_apps"]), self.asker(), reuse, previous,
                                   bool(job.other and job.other.tv))
             ctx.authorize = authorize
-            prepared = install.prepare_and_sign(ctx, job.shared, ipa, opts, self.step, self.progress)
+            with libraries.in_app(ipa, opts.libraries) as whole:
+                prepared = install.prepare_and_sign(ctx, job.shared, whole, opts, self.step, self.progress)
         if install.reads_pairing_file(prepared.kind) and flow.load_record() and not job.other:
             authorize("pairing", prepared.main_id, prepared.cert_serial)
         if not entry.version:
@@ -3678,7 +3680,7 @@ class App:
         self.modules.updates.clear()
         self.modules.change()
         for d in (state.path("modules"), state.path(accounts.DIR), state.path("ipas"), state.path("icons"), icons.custom_dir(),
-                  lcapps.icon_dir(), jsjit.folder(), watch.folder()):
+                  libraries.folder(), lcapps.icon_dir(), jsjit.folder(), watch.folder()):
             state.remove_tree(d)
             if os.path.exists(d):
                 remaining.append(d)
@@ -3909,7 +3911,7 @@ def stopped_task():
 
 def prune_files():
     """Drops the IPAs no installed app needs and broken downloads, and the
-    icons chosen for no installed app, and what a module's work on an app left
+    icons and libraries chosen for no installed app, and what a module's work on an app left
     where a-Shell was closed in the middle of it. Files from the last hour stay: an
     install sheet may be open for one, or a failed install be tried again. A
     signed IPA left by a task that stopped goes too. Run while no task is."""
@@ -3927,9 +3929,10 @@ def prune_files():
     entries = install.installed() + devices.all_apps()
     keep = {e.ipa_path for e in entries}
     keep |= {os.path.join(icons.custom_dir(), n) for e in entries for n in (e.options.icon, e.custom_icon) if n}
+    keep |= {os.path.join(libraries.folder(), n) for e in entries for n in e.options.libraries}
     hour_ago = time.time() - 3600
     freed = 0
-    for d in (state.path("ipas"), icons.custom_dir()):
+    for d in (state.path("ipas"), icons.custom_dir(), libraries.folder()):
         try:
             names = os.listdir(d)
         except OSError:

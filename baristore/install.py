@@ -72,11 +72,13 @@ class Options:
     app's profile (True: it must grant it, False: it is left out);
     watch_app: its Apple Watch app is signed for the paired watch and
     installed on it; keep_signature: a module's app installed as it is signed, by whom it is,
-    with nothing of BariStore's in it; effects: 1.6's modules (modules.settle)."""
+    with nothing of BariStore's in it; effects: 1.6's modules (modules.settle);
+    libraries: the .dylib files added to it, by their names in libraries/ (libraries.py)."""
 
     def __init__(self, remove_extensions=False, increased_memory=False, icon="", copy="", main_profile=False,
                  keep_id=False, rename="", effects=None, entitlements=None, keep_signature=False,
-                 watch_app=False):
+                 watch_app=False, libraries=()):
+        self.libraries = [n for n in libraries if isinstance(n, str)] if isinstance(libraries, (list, tuple)) else []
         self.remove_extensions, self.increased_memory, self.icon = remove_extensions, increased_memory, icon
         self.rename = clean_name(rename)
         self.effects = dict(effects) if isinstance(effects, dict) else {}
@@ -89,7 +91,7 @@ class Options:
     def json(self):
         return {"remove_extensions": self.remove_extensions, "increased_memory": self.increased_memory,
                 "icon": self.icon, "copy": self.copy, "main_profile": self.main_profile, "keep_id": self.keep_id, "rename": self.rename,
-                **{k: getattr(self, k) for k in ("effects", "entitlements", "keep_signature", "watch_app") if getattr(self, k)}}
+                **{k: getattr(self, k) for k in ("effects", "entitlements", "keep_signature", "watch_app", "libraries") if getattr(self, k)}}
 
     def but(self, **changes):
         """These options with `changes`."""
@@ -101,7 +103,7 @@ class Options:
         text = lambda k: d.get(k) if isinstance(d.get(k), str) else ""
         return cls(d.get("remove_extensions") is True, d.get("increased_memory") is True, text("icon"), text("copy"),
                    d.get("main_profile") is True, d.get("keep_id") is True, text("rename"), d.get("effects"), d.get("entitlements"),
-                   d.get("keep_signature") is True, d.get("watch_app") is True)
+                   d.get("keep_signature") is True, d.get("watch_app") is True, d.get("libraries"))
 
 
 # Installed: what BariStore keeps of an app it installed (installed.json).

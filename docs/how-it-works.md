@@ -267,19 +267,25 @@ A session stays open while BariStore runs and is checked before it is used again
    exists, new when not; app groups and Increased Memory Limit (with Extended Virtual Addressing, which Apple
    refuses a free team) when needed; then a profile for each. If iOS refuses the extensions on the app's profile,
    BariStore asks: an App ID for each, without extensions, or cancel.
-5. **Signing,** deepest bundle first: identifiers, Info.plists and profiles; each binary's 16 KB pages hashed into a
+5. **Added libraries:** Advanced › **Add .dylib** puts your own arm64 libraries in the app's `Frameworks` and makes the
+   app load them, with an Apple ID or a certificate alike (`libraries.py`). iOS closes an app at once when a library, or
+   one that library needs, is missing, so BariStore looks for each first: among those you added, in the app, in iOS. What
+   it finds in the app is named where it is (a tweak names a jailbreak's folders; CydiaSubstrate, libsubstrate.dylib and
+   ElleKit's libellekit.dylib stand for each other); what it finds nowhere it asks you to add. They are kept, so an
+   update adds them again.
+6. **Signing,** deepest bundle first: identifiers, Info.plists and profiles; each binary's 16 KB pages hashed into a
    CodeDirectory, with requirements, entitlements and a CMS signature made with your certificate's key; each
    bundle's `_CodeSignature/CodeResources`. A binary goes straight from the original IPA into the signed one as it
    is signed, so a big app needs little memory.
-6. **Packing:** changed files are compressed into the signed IPA; the others are copied over still compressed.
-7. **Installing:** AFC sends it to the device and installation_proxy installs it over the app that was there, so its data stays.
-8. **Its Apple Watch app,** with Install on Apple Watch on in the app's options (off at first, as it takes App IDs):
+7. **Packing:** changed files are compressed into the signed IPA; the others are copied over still compressed.
+8. **Installing:** AFC sends it to the device and installation_proxy installs it over the app that was there, so its data stays.
+9. **Its Apple Watch app,** with Install on Apple Watch on in the app's options (off at first, as it takes App IDs):
    the watch is registered with your team, and the watch app gets an App ID and a watchOS profile of its own, with Use
    main profile too. watchOS does not take a free Apple ID's app from the device's Watch app, so BariStore sends it to
    the watch itself (`device/watch.py`): companion_proxy forwards the watch's lockdown, you tap **Trust** on the watch
    once, and its streaming_zip_conduit installs the app. Series 9, Ultra 2, SE 3 and newer run its arm64 code; Series 4
    to 8 and the older SE only arm64_32, which not every app has: then the answer says so.
-9. **Afterwards:** SideStore, AltStore and StikDebug get the pairing file in their folder, and LiveContainer can get
+10. **Afterwards:** SideStore, AltStore and StikDebug get the pairing file in their folder, and LiveContainer can get
    the certificate for its JIT-less mode.
 
 ## Refreshing
@@ -422,7 +428,7 @@ pairing record, the Apple session, the signing key and certificate (or the enter
 in `enterprise/`), other Apple IDs (`accounts/`), the pairing with your Apple Watch (`watches/`), the list of
 installed apps and their App IDs,
 the sources, the settings, the kept IPAs, the picture cache, LiveContainer's apps as last read (`lc-apps.json`,
-their icons in `lc-icons/`), your imported JIT scripts (`jit-scripts/`), the log, and BariStore itself (`app/`). The command
+their icons in `lc-icons/`), your imported JIT scripts (`jit-scripts/`), the libraries you added to apps (`libraries/`), the log, and BariStore itself (`app/`). The command
 is `~/Documents/bin/baristore`. Files you export (the pairing file, the certificate) go to the share sheet, or, when
 a-Shell's browser gives none, to `~/Documents/BariStore`, which Files shows under a-Shell.
 

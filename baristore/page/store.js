@@ -167,16 +167,16 @@ function searched(q) {
 // ---------------------------------------------------------------- an app's page
 /** reuse_id: the App ID choice the user tapped (null: the first one, see idChoices); custom_id: one typed for
  *  Custom App ID; icon: a picture BariStore keeps for the app's icon ("": the app's own), icon_url to show it;
+ *  libraries: the .dylib files added to it, as BariStore keeps them ("<24 hex>-<file name>");
  *  main_profile: Use main profile (its extensions on the app's App ID and profile); watch_app: its Apple Watch app
  *  goes on the paired watch. */
 function freshOpts() {
   return { remove_extensions: !!S.settings.remove_extensions, increased_memory: !!S.settings.increased_memory,
            main_profile: mainProfileOn(), watch_app: !!S.settings.watch_app, keep_id: S.settings.keep_id !== false, reuse_id: null, reuse_extensions: false,
            custom_id: "", icon: "",
-           icon_url: "" };
+           icon_url: "", libraries: [] };
 }
-/** The app of an install page: a store app, or an added IPA. */
-/** The app of a page, as the version picked on it shows it. */
+/** The app of an install page: a store app as the version picked shows it, or an added IPA. */
 const pageApp = (p) => { const a = p.kind === "local" ? p.ipa : appOf(p.key); return a && asShown(a, p.v); };
 /** Taps an App ID choice. Replacing a copy BariStore installed takes its options over: Increased Memory Limit
  *  once it has it (owner, 1.1.0: an update turned it off), its icon, Remove extensions, and how its extensions
@@ -199,6 +199,7 @@ function copyDefaults(app, p) {
   o.watch_app = !!copy.options.watch_app;
   o.icon = copy.options.icon || "";
   o.icon_url = o.icon ? "custom:" + o.icon : "";
+  o.libraries = [...(copy.options.libraries || [])];
 }
 /** The version an app's page starts on: the installed copy's (its source and track, as its updates come); else the
  *  newest stable one; a track's (nightly, beta) when no stable one is left that its developers do not mark (owner,
@@ -406,7 +407,12 @@ function advancedHtml(app, p) {
       ${ours("icon", `<div class="li">${iconHtml(shown, "i30")}<div class="grow"><div>${t("App icon")}</div>
         <div class="muted small">${o.icon ? t("Your picture") : t("The app's own")}</div></div>
         ${o.icon ? `<button class="get" onclick="const o = cur().opts; o.icon = ''; o.icon_url = ''; render()">${t("Reset")}</button>` : ""}
-        <button class="get" onclick="choosePageIcon()">${t("Choose")}</button></div>`)}</div>
+        <button class="get" onclick="choosePageIcon()">${t("Choose")}</button></div>`)}
+      <div class="li">${sq("code", COLOURS.slate)}<div class="grow"><div>${t("Add .dylib")}</div>
+        <div class="muted small">${t("Loaded as the app opens. One that is not made for the app can crash it.")}</div></div>
+        <button class="get" onclick="addLibrary()">${t("Add")}</button></div>
+      ${o.libraries.map((n, i) => `<div class="li"><div class="grow ell"><bdi dir="ltr">${esc(libraryName(n))}</bdi></div>
+        <button class="get" onclick="cur().opts.libraries.splice(${i}, 1); render()">${t("Remove")}</button></div>`).join("")}</div>
     ${processorRows(p)}${appIds}</div>`;
 }
 /** What Install on Apple Watch takes, here and in Options › Install options. */
@@ -422,6 +428,7 @@ function advancedSummary(app, p) {
   else if (p.opts.watch_app && p.info?.watch) parts.push(t("Install on Apple Watch"));
   if (p.opts.increased_memory) parts.push(t("Increased Memory Limit"));
   if (p.opts.icon) parts.push(t("Your picture"));
+  parts.push(...p.opts.libraries.map(libraryName));
   return parts.join(" · ");
 }
 function advanced(app, p) {
@@ -433,6 +440,20 @@ function advanced(app, p) {
 function choosePageIcon() {
   const p = cur();
   pickIcon((r) => { p.opts.icon = r.icon; p.opts.icon_url = r.url; render(); });
+}
+const libraryName = (kept) => kept.slice(25);
+/** Advanced › Add .dylib: BariStore looks at the file at once; what it needs is looked for as the app is signed. */
+function addLibrary() {
+  const p = cur();
+  pickFile(".dylib,application/octet-stream", async (file) => {
+    if (file.size > 64 << 20) return toast(t("{0} is larger than 64 MB.", file.name), true);
+    try {
+      const r = await (await timed(T + "/api/library?name=" + encodeURIComponent(file.name), { method: "POST", body: file }, 60000)).json();
+      if (!r.ok) return toast(r.message, true);
+      p.opts.libraries = [...p.opts.libraries.filter((n) => libraryName(n) !== libraryName(r.library)), r.library];
+      render();
+    } catch (e) { toast("Sending failed.", true); }
+  }, "file");
 }
 /** Photos or Files for an app's icon. The page makes it square (the middle of the picture), 512 px, on white
  *  (iOS shows an icon's see-through parts black), and BariStore keeps it; `done` gets {icon, url}. */
@@ -567,7 +588,7 @@ function installOpts(app, p) {
     toast("Type a custom App ID such as com.example.app.", true);
     return null;
   }
-  return { rename: o.rename || "", processors: installSelection(p), remove_extensions: o.remove_extensions, increased_memory: o.increased_memory, icon: o.icon,
+  return { rename: o.rename || "", processors: installSelection(p), remove_extensions: o.remove_extensions, increased_memory: o.increased_memory, icon: o.icon, libraries: o.libraries,
            main_profile: !!o.main_profile && !o.remove_extensions, watch_app: !!o.watch_app && !o.remove_extensions, keep_id: !!o.keep_id,
            reuse_id: c?.custom ? "" : c?.id || "", custom_id: c?.custom ? o.custom_id.trim() : "",
            reuse_extensions: !!(o.reuse_extensions && extensionsToo(c, p)?.ok) };
